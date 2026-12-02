@@ -62,6 +62,8 @@ from pixeltable.functions import whisper
 from pixeltable.functions.uuid import uuid7
 from pixeltable.functions.video import extract_audio
 
+TableModel = pxt.model_base()
+
 class Videos(TableModel, name='videos'):
     id = pxt.Column(value=uuid7(), primary_key=True)
     video: pxt.Video
@@ -91,10 +93,11 @@ class Sentences(
 
 ### Step 3: Serve uploads and search
 
-No handler code. `POST /videos` stores the upload and runs the transcription, sentence splitting and embedding before
-it responds.
+`FastAPIRouter` is a FastAPI `APIRouter` that creates routes from your tables, with no handler code. `POST /videos`
+stores the upload and runs the transcription, sentence splitting and embedding before it responds.
 
 ```python
+from fastapi import FastAPI
 from pixeltable.serving import FastAPIRouter
 
 @pxt.query
@@ -102,9 +105,12 @@ def search_sentences(query: str):
     sim = Sentences.text.similarity(string=query)
     return Sentences.order_by(sim, asc=False).limit(5).select(Sentences.id, Sentences.text)
 
-api = FastAPIRouter(name='video_search')
+api = FastAPIRouter()
 api.add_insert_route(Videos, path='/videos', uploadfile_inputs=[Videos.video], outputs=[Videos.id])
 api.add_query_route(path='/search/sentences', query=search_sentences)
+
+app = FastAPI()
+app.include_router(api)
 ```
 
 ### Step 4: Index frames
@@ -124,7 +130,7 @@ class Frames(TableModel, name='frames', base=Videos, iterator=frame_iterator(Vid
 When the built-in routes aren't enough, you write a plain FastAPI handler, and it queries the tables directly.
 
 ```python
-@api.get('/search')
+@app.get('/search')
 def search(query: str) -> list[dict]:
     s_sim = Sentences.text.similarity(string=query)
     f_sim = Frames.frame.similarity(string=query)
