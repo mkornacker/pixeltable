@@ -43,7 +43,7 @@ Native Python SDK
 * class-based table declarations, similar to SQLAlchemy and Pydantic, that also captures orchestration logic
 * query construction similar to SQLAlchemy
 
-## What can you do with Pixeltable
+## What can I do with Pixeltable
 
 Pixeltable lets you create serving backends for online applications that deal with media data and/or have
 complex orchestration logic.
@@ -51,11 +51,87 @@ complex orchestration logic.
 To make this more concrete, let's create a serving system for an application that allows users to upload videos and
 search them via text or image similarity.
 
-1. Videos table
-2. Sentence view with index
-3. Service with insert and query route
-4. Frame view with index
-5. new route: custom handler that searches both indices and returns combined top-n result
+### Step 1: Transcribe videos
+
+A model call is a column definition. On insert, Pixeltable extracts the audio, runs Whisper and stores both results in
+the row, in the same transaction.
+
+```python
+import pixeltable as pxt
+from pixeltable.functions import whisper
+from pixeltable.functions.uuid import uuid7
+from pixeltable.functions.video import extract_audio
+
+class Videos(TableModel, name='videos'):
+    id = pxt.Column(value=uuid7(), primary_key=True)
+    video: pxt.Video
+    audio = extract_audio(video, format='mp3')
+    transcript = whisper.transcribe(audio, model='base.en')
+```
+
+### Step 2: Index sentences
+
+A materialized view that never needs a refresh. Inserting a video adds its sentences, already embedded and indexed, and
+deleting it removes them. There's no separate vector database to keep in sync.
+
+```python
+from pixeltable.functions.huggingface import clip
+from pixeltable.functions.string import string_splitter
+
+clip_embed = clip.using(model_id='openai/clip-vit-base-patch32')
+
+class Sentences(
+    TableModel,
+    name='sentences',
+    base=Videos,
+    iterator=string_splitter(Videos.transcript.text, separators='sentence'),
+):
+    __indexes__ = [pxt.EmbeddingIndex(text, embedding=clip_embed)]
+```
+
+### Step 3: Serve uploads and search
+
+No handler code. `POST /videos` stores the upload and runs the transcription, sentence splitting and embedding before
+it responds.
+
+```python
+from pixeltable.serving import FastAPIRouter
+
+@pxt.query
+def search_sentences(query: str):
+    sim = Sentences.text.similarity(string=query)
+    return Sentences.order_by(sim, asc=False).limit(5).select(Sentences.id, Sentences.text)
+
+api = FastAPIRouter(name='video_search')
+api.add_insert_route(Videos, path='/videos', uploadfile_inputs=[Videos.video], outputs=[Videos.id])
+api.add_query_route(path='/search/sentences', query=search_sentences)
+```
+
+### Step 4: Index frames
+
+Adding a view to a table with data fills it: Pixeltable extracts and indexes the frames of every existing video. CLIP
+embeds text and images in one vector space, so a text query also finds frames.
+
+```python
+from pixeltable.functions.video import frame_iterator
+
+class Frames(TableModel, name='frames', base=Videos, iterator=frame_iterator(Videos.video, fps=1)):
+    __indexes__ = [pxt.EmbeddingIndex(frame, embedding=clip_embed)]
+```
+
+### Step 5: Search both indexes
+
+When the built-in routes aren't enough, you write a plain FastAPI handler, and it queries the tables directly.
+
+```python
+@api.get('/search')
+def search(query: str) -> list[dict]:
+    s_sim = Sentences.text.similarity(string=query)
+    f_sim = Frames.frame.similarity(string=query)
+    sentences = Sentences.order_by(s_sim, asc=False).limit(5).select(Sentences.id, Sentences.text).collect()
+    frames = Frames.order_by(f_sim, asc=False).limit(5).select(Frames.id, time=Frames.frame_attrs.time).collect()
+    return interleave(sentences, frames)
+```
 
 ## When not to use Pixeltable
 
