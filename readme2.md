@@ -22,28 +22,31 @@
 
 ## What is Pixeltable
 
-Multi-user database management system
+**Multi-user database management system**
 * with tables, transactions, atomicity, queries (think  Postgres)
 
-Multi-modal column types
+**Multi-modal column types**
 * Pixeltable also supports video, audio, images, documents, and arrays, in addition to the standard types you find in
 other  database systems
 * Pixeltable understands external media data (eg, videos in S3) and transparently handles all file and object store operations
 
-Complex orchestration logic via computed columns and views
+**Complex orchestration logic via computed columns and views**
 * examples are model inference, video/audio/image transformations
 * views let you create complex structure transformations, such as document chunking, video segmentation, frame extraction, ...
 
-Integrations for all popular inference providers and media functionality of the Python ecosystem
+**Integrations for all popular inference providers and media functionality of the Python ecosystem**
 * comes pre-packages with integrations for Anthropic, OpenAI, Together.ai, FAL, ... (and 37 others)
 * complete media data functionality: PIL, ffmpeg/pyav, pyscenedetect, ... (and x others)
 
-Native Python SDK
+**Native Python SDK**
 * compact and intuitive
 * class-based table declarations, similar to SQLAlchemy and Pydantic, that also captures orchestration logic
 * query construction similar to SQLAlchemy
 
-## What can I do with Pixeltable
+Pixeltable is open source, built by the co-creators of Apache Parquet and Apache Impala. It runs locally on its own
+PostgreSQL instance, and [Pixeltable Cloud](https://docs.pixeltable.com/cloud) runs the same code as a hosted service.
+
+## An example: indexing a video database
 
 Pixeltable lets you create serving backends for online applications that deal with media data and/or have
 complex orchestration logic.
@@ -141,32 +144,29 @@ def search(query: str) -> list[dict]:
 
 ## When not to use Pixeltable
 
-You're looking for a drop-in replacement for Postgres
-* If the Postgres data model captures your application data and data generation is not a big part of your application,
-you might want to stick with Postgres or any of the related cloud services
+**You need a drop-in replacement for Postgres.** If Postgres fits your data and your application doesn't compute
+  much of it with models, stay with Postgres or a hosted Postgres service.
 
-You need an OLAP/analytic dbms
-* Pixeltable's focus is on fine-grained (eg, single row) concurrency, not batch ingestions or large-scale TPC-DS style
-analtyic queries
+**You need an analytical database.** Pixeltable runs models over large datasets, but TPC-DS-style queries that scan
+  and aggregate billions of rows belong in a data warehouse.
+
 
 ## Why should I use Pixeltable
 
-A minimal stack to own
+**A minimal stack to own**
 * no more glue code: media file uploads/downloads/caching, index maintenance, data transformations scripts, ..., are 
 handled transparently by the Pixeltable runtime system
 * glue code is easy to generate but hard to maintain
 
-Local development for fast iteration
-
-Guardrails for agents
+**Guardrails for agents**
 * Pixeltable guarantees type safety not just for stored data but for every data transformation step in your complex orchestration pipeline
 * beyond type safety, Pixeltable also guarantees operational integrity; for example, an embedding index is guaranteed
 never to mix embeddings from multiple models
 
-Open source and free to use locally
+**Open source and free to use locally**
 * `pip install pixeltable[serve]` gets you started
 
-Scalable cloud service
+**Scalable cloud service**
 * seamlessly switch between fast local development and an auto-scaling cloud service for team development and production
 deployment of web services
 
