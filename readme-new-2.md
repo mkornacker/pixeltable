@@ -51,15 +51,13 @@ hosted service.
 
 **Pixeltable automates the undifferentiated data plumbing of your application that you don't like to deal with anyway,
 and gives you complete control over the parts you do care about (your core application logic).**
-Just like Postgres hides the complexity of transactional index updates and a write-ahead log from its users, 
-Pixeltable ties together all the data infrastructure needed to run application backends that use Gen AI: transactional
-storage, structured and unstructured data, auto-scaling services, an observability and monitoring layer.
+Pixeltable frees the user from having to create (and maintain) the domain-agnostic data plumbing needed to run
+multi-user application services: complex orchestration, transactional storage, structured and unstructured data, auto-scaling services,
+an observability and monitoring layer, etc.
 
-The alternative is to have your coding agent generate a large amount of glue code to connect a number of disparate
-infrastructure pieces. Generating that code is easy, but owning and maintaining it is not.
+In terms of domain-specific functionality, Pixeltable gives the user full control: user-defined functions, aggregates,
+and also iterators (think: document chunking) give the user complete freedom to define how data is stored and generated.
 
-While the data plumbing is completely hidden by Pixeltable's tabular model, the actual operations on the data
-(model inference, media transformations, etc.) 
 
 **Pixeltable gives you minimal request latency through optimal parallelism.**
 The Pixeltable runtime understands your request's computational graph and all its dependencies, and is able to
