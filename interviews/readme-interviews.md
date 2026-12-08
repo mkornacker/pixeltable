@@ -8,13 +8,14 @@ After reading each README variant, the interviewee answered four questions:
 4. **Unanswered questions:** which of your questions didn't the README answer?
 
 Answers are quotes from the edited transcripts, shortened with "...". Plain text between quotes is context added here.
-The READMEs are at commit 5dd88098 on the `readme` branch of mkornacker/pixeltable. In that commit, `readme-new-1.md`
-is called `readme2.md`.
+The commits are on the `readme` branch of mkornacker/pixeltable. In commit 5dd88098, `readme-new-1.md` is called
+`readme2.md`.
 
-| Interviewee | Date | READMEs, in reading order | Transcript |
-|---|---|---|---|
-| Eric Dill | 2026-12-03 | `README.md`, `readme7.md` | [eric-dill-2026-12-03-transcript.md](eric-dill-2026-12-03-transcript.md) |
-| Randy Zwitch | 2026-12-04 | `README.md`, `readme7.md`, `readme-new-1.md` | [randy-zwitch-2026-12-04-transcript.md](randy-zwitch-2026-12-04-transcript.md) |
+| Interviewee | Date | Commit | READMEs, in reading order | Transcript |
+|---|---|---|---|---|
+| Eric Dill | 2026-12-03 | 5dd88098 | `README.md`, `readme7.md` | [eric-dill-2026-12-03-transcript.md](eric-dill-2026-12-03-transcript.md) |
+| Randy Zwitch | 2026-12-04 | 5dd88098 | `README.md`, `readme7.md`, `readme-new-1.md` | [randy-zwitch-2026-12-04-transcript.md](randy-zwitch-2026-12-04-transcript.md) |
+| Justin Rosenthal | 2026-12-07 | 9c48d98f | `README.md`, `readme-new-2.md` | [justin-rosenthal-2026-12-07-transcript.md](justin-rosenthal-2026-12-07-transcript.md) |
 
 ## Eric Dill (2026-12-03)
 
@@ -282,3 +283,173 @@ rerunning failed rows. Marcel didn't ask the questions again; these are Randy's 
 
 > Like I said, a lot of my questions are that cynical-engineer sort of thing: if I'm deciding between the two, what if
 > I want to bring my own tools? What if I don't want to use Python? What if I don't want to do X, Y and Z?
+
+## Justin Rosenthal (2026-12-07)
+
+Works with several portfolio companies, among them one that sells prenups. He knew Pixeltable before the interview.
+His reference points for orchestration are Temporal and message queues.
+
+### README.md (read first)
+
+**1. Describe Pixeltable**
+
+> A database that is much more capable than just storing data, with native model integrations, asynchronous
+> workflows, schema management, etc., all wrapped in an API automatically.
+
+Asked about his prior exposure:
+
+> I'm sure it's slightly tainted, but I do think a lot of that was apparent to me.
+
+**2. Applications**
+
+> Gosh, a ton of stuff. Every use case that's "I need a side effect to happen after this occurs" is always painful,
+> because you have to glue stuff together, whenever you need a message queue or Temporal or something like that. It
+> makes me feel like this would help me. ... But for simple stuff like sentiment analysis, summary generation and basic
+> image analysis, it seems pretty clear that I would reach for it.
+
+**3. What would keep you from using it**
+
+He raised the first concern in answer 2:
+
+> I question how complex these workflows can be: the code that runs when I need to talk to other systems. Am I going
+> to get jammed up because it can't do all the things I want to do, and am I going to end up having to reach for those
+> tools anyway?
+
+> There are often tools where, if they don't do everything you need, you end up needing an escape hatch, and then I
+> have this whole other system. The point of using Pixeltable was that I wouldn't need that, and it's like, damn it,
+> there's this thing I need, and it can't do it, so now I need the whole parallel stack.
+
+> And in these cases I always have concerns about the longevity of the company. Obviously, when it's open source, I can
+> run it myself, which makes me feel a lot better. But if I really want a hosted solution and this thing might just go
+> away one day, that would be a concern for me.
+
+**4. Unanswered questions**
+
+> Where are all these models? Which ones can I use? I guess it's just using my OpenAI account. And I saw a handful of
+> built-ins, like extract_audio, and I thought, "Oh, that's cool." What's all the other sweet stuff I can do for free?
+
+Questions he asked while reading:
+
+> Where are all these models coming from? I don't know. I guess OpenAI gives you access to Whisper, maybe.
+
+> I'm wondering in my head what happens while it's doing all this work, before I actually get a full result.
+
+> I wonder if I can set all those values in the definition or not.
+
+> And reading through this, I didn't get a great understanding of where and how I can run it. I see up here there's
+> Cloud, but...
+
+### readme-new-2.md (read second)
+
+**1. Describe Pixeltable**
+
+Marcel asked whether this README changes his description.
+
+> I don't think so. I would only add the word "transactional" to my description, because that was actually called
+> out, and it's a meaningful word to me. ... I'd probably put a little more emphasis on multimodal, because this
+> hammers that home, particularly when you understand the combined search: it really does all of these different
+> things at the same time.
+
+**2. Applications**
+
+> I don't think so. I don't think there was anything in here that dramatically shifts how I would think about that.
+
+**3. What would keep you from using it**
+
+> Honestly, I can't think of anything different.
+
+**4. Unanswered questions**
+
+> I did see the link to Cloud. It was buried in here again, same as before. TypeScript was interesting; maybe I hadn't
+> noticed that in the other one. And then the one question, the one thing I pointed out: how good are the agents at
+> writing this syntax?
+
+Marcel answered: "With the skill, very good." Justin continued:
+
+> And if I were really evaluating it, and thought I was going to productionize this, I would have more questions about
+> scalability. What's actually going on under the hood here? What are the limitations? Is this a big, complex
+> distributed system that I need to run? ... Basically: prove to me it's not a toy, right?
+
+Questions and doubts he voiced while reading:
+
+> "Complex orchestration logic." To me, again, my brain goes straight to Temporal and Inngest [?]: is it a replacement
+> for that?
+
+> Looking at this, I'm immediately thinking: please God, let Claude know the syntax for this. It's yet another PromQL
+> or something that I would have to know.
+
+> "You need a drop-in replacement for Postgres." That tells me I can't necessarily interact with this thing through
+> normal SQL.
+
+**Layout and wording**
+
+This isn't one of the four questions, but Justin commented on it while reading, and Marcel asked about it afterwards.
+
+> "Media and document column types." I find this very text-dense. I really like this content, but it's overwhelming:
+> this big wall of text.
+
+> "Frees the user from having to create the domain-agnostic data plumbing." This feels a bit overbearing,
+> wording-wise. I think "gluing this crap together sucks, it's really hard, and we've made it easy and it works" is
+> what we're trying to get across.
+
+> There are things I like more about this one, but I feel like the example from the other one was clearer for me.
+
+Marcel asked how to break up the wall of text:
+
+> At least something like bullets with just the headline, and the description... Or at least indented below, so I can
+> quickly scan the headlines. And I found a lot of the language in here hard to grok.
+
+> I'm realizing I didn't land on the quick start. ... I landed there from the other one, which gave me a lot of other
+> context, and I got to see the schema migration stuff, which was pretty nice.
+
+### After the questions (00:27)
+
+Marcel asked whether the README should make the case for Pixeltable, and what would win Justin over. He didn't ask the
+four questions again; these are Justin's own statements, grouped by question.
+
+**2. Applications**
+
+> I'm thinking of something I was working on recently with another portfolio company. They do prenups. We were trying
+> to do analysis on all these prenups: you have 50-page PDFs, and you need to OCR them, and then try to dig all these
+> various things out of the prenup clauses [?]. ... The way we built it, they have ingest, and it's a whole bunch of
+> one-off LLM calls. That could almost certainly be a Pixeltable table.
+
+**3. What would keep you from using it**
+
+> So then the question for a team like that is: everything's in Neon Postgres, and there's existing infrastructure to
+> do stuff. Will I add another database to my system in order to get some of this behavior? I think that's the key: is
+> the juice worth the squeeze, to complicate the architecture and bring in a tool people don't know?
+
+On a greenfield project:
+
+> Neon does a lot of amazing stuff with preview branches and that sort of stuff. ... There's no way they would do away
+> with that.
+
+After Marcel said that Pixeltable isn't a workflow product:
+
+> So I keep my Temporal, but I use this for other things. If you save me a lot of pain on some stuff, but it doesn't
+> wholly replace that, that's okay.
+
+**4. Unanswered questions**
+
+Marcel asked whether the README should say why to use Pixeltable instead of bolting things together:
+
+> Hell yeah. That's the main thing I'd probably care about if I'm landing on this README from somewhere ... the main
+> thing is: why bother with this tool?
+
+Marcel then listed three reasons: it handles the plumbing, it parallelizes optimally, and it prevents operational
+failures such as a stale vector index.
+
+> If I'm someone who's done that before and been bitten by it, then I'll care. Otherwise, I feel like you may not
+> really feel that pain. It's like someone telling you to take these vitamins instead of this medicine ... Often it's
+> very difficult to get transactionality: when I insert this row into my database, I also want to put this thing in a
+> queue, but there's no guarantee that I did both.
+
+> Do you have a sense of what most people are reaching for this for? Is it ML-heavy stuff? Do we think most
+> applications should be built on Pixeltable, or is there really a class of stuff that this is best for?
+
+> Can I just write any arbitrary logic here? And if so: a lot of the workflow products are written with checkpointing
+> along the way. ... Is there a way to get that behavior?
+
+In the call, Marcel answered the last two questions: a UDF can run arbitrary code, but Pixeltable doesn't checkpoint
+the way Temporal does.
