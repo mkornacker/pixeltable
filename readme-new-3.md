@@ -25,75 +25,74 @@
 - **Multi-user, transactional database management system**
   - Just like Postgres, Pixeltable gives you tables, transactions, atomicity, and queries.
 
+
 - **Media and document column types**
   - Pixeltable also supports video, audio, images, documents, and arrays, in addition to the standard types you find
     in other database systems, and it understands external media data (eg, videos in S3) and transparently handles
     all file and object store operations.
 
+
 - **Complex orchestration logic via computed columns and views**
   - Your workload probably requires things like model inference, video/audio/image transformations, or document
     chunking. Pixeltable lets you capture this as part of your data schema.
 
-- **Integrations for all popular inference providers and media functionality of the Python ecosystem**
-  - Pixeltable comes pre-packaged with integrations for Anthropic, OpenAI, Together.ai, FAL, and 30 inference
-    providers, as well as the most popular Python packages for media-related functionality (PIL, ffmpeg/pyav,
-    pyscenedetect).
 
-- **Native Python SDK**
-  - Similar to SQLAlchemy and Pydantic, Pixeltable's class-based table declarations are compact and intuitive.
-    Queries are constructed programmatically, similar to SQLAlchemy.
-
-- **Native Typescript SDK**
-  - Pixeltable's Typescript SDK offers the full functionality of the Python SDK, also with class-based schemas.
+- **Fully extensible with custom logic**
+  - You can add any kind of data/media transformation, external API service, and even chunking algorithm, through
+  user-defined functions, user-defined aggregates, and user-defined iterators.
+  
 
 - **Open source and free to use locally**
   - Pixeltable is open source, built by the co-creators of Apache Parquet and Apache Impala. It runs locally on its
     own PostgreSQL instance, and [Pixeltable Cloud](https://docs.pixeltable.com/cloud) runs the same code as a
     hosted service.
 
+
+## What's included
+
+- **Integrations for all popular inference providers**
+  - Pixeltable comes pre-packaged with integrations for Anthropic, OpenAI, Together.ai, FAL, and 30 inference
+    providers
+
+
+- **Comprehensive functionality for images, videos, audio, and documents**
+  - Pixeltable includes integrations of the most popular Python packages for media-related functionality (PIL,
+    ffmpeg/pyav, pyscenedetect).
+  - Comes with built-in document chunking, video and audio segmentation, video frame extraction.
+
+
+- **Native Python SDK**
+  - Similar to SQLAlchemy and Pydantic, Pixeltable's class-based table declarations are compact and intuitive.
+    Queries are constructed programmatically, similar to SQLAlchemy.
+
+
+- **Native Typescript SDK**
+  - Pixeltable's Typescript SDK offers the full functionality of the Python SDK, also with class-based schemas.
+
 ## Why use Pixeltable to build Gen AI application services
 
-**Pixeltable automates the undifferentiated data plumbing of your application that you don't like to deal with anyway,
-and gives you complete control over the parts you do care about (your core application logic).**
-Pixeltable frees the user from having to create (and maintain) the domain-agnostic data plumbing needed to run
-multi-user application services: complex orchestration, transactional storage, structured and unstructured data, auto-scaling services,
-an observability and monitoring layer, etc.
+- **A minimal stack to own**
+  - Just like Postgres hides the complexity of transactional index updates and a write-ahead log from its users,
+Pixeltable ties together all the data infrastructure needed to run application backends (and that you don't want to 
+deal with anyway): transactional
+storage, structured and unstructured data, auto-scaling services, an observability and monitoring layer.
 
-In terms of domain-specific functionality, Pixeltable gives the user full control: user-defined functions, aggregates,
-and also iterators (think: document chunking) give the user complete freedom to define how data is stored and generated.
+  - The alternative is to have your coding agent generate a large amount of glue code to connect a number of disparate
+infrastructure pieces. Generating that code is easy, but making sure it actually works and maintaining it is not.
 
 
-**Pixeltable gives you minimal request latency through optimal parallelism.**
-The Pixeltable runtime understands your request's computational graph and all its dependencies, and is able to
+- **Pixeltable gives you minimal request latency through optimal parallelism.**
+    - The Pixeltable runtime understands your request's computational graph and all its dependencies, and is able to
 orchestrate all steps in an optimal manner, with maximal overlap and pipelining.
 
-**Pixeltable schema semantics prevent the most common operational failures.**
-Much like Rust's memory semantics prevent memory leaks and attack vulnerabilities, Pixeltable's type safety (which spans
-the data in combination with the operations that produce the data) prevents the most common types of operational
-failures. For example, Pixeltable embedding indexes are guaranteed never to mix vectors from different embedding spaces
-by accident. Another example are "chunk" views such as those created for document chunking or video segmentation (or
-frame extraction): they are guaranteed always to reflect all documents/videos that are captured in the base table.
 
-## Why use Pixeltable for ML
-
-**Automatic observability**
-Computed columns in Pixeltable record the recipe for how a piece of derived data (eg, the score of a model's output
-or a particular image transformation) is created, and also where it lives.
-
-The alternative, a bunch of scripts and pile of data files with suggestive names like 'experiment_17.json', quickly gets
-out of hand.
-
-**Easy data sharing within a team**
-A Pixeltable table comprises all structured/tabular data, all unstructured/media data, and, crucially, all of the
-metadata needed to make sense of a data set. It can be shared with anyone on your team by turning it into a hosted
-table in Pixeltable Cloud (available from the free tier).
-
-The alternative, a gzipped archive of a CSV plus a bunch of media/text files plus a script to reassemble everything
-into a working system, is messy and error-prone.
-
-**Automatic data and schema versioning**
-Pixeltable automatically keeps track of all data changes - adding more derived data and also adding more data samples -
-and lets you inspect the version history and also revert your most recent changes.
+- **Pixeltable prevents the most common operational failures.**
+    - Much like Rust's memory semantics prevent memory leaks and attack vulnerabilities, Pixeltable's type safety 
+prevents the most common types of operational failures. 
+    - For example, Pixeltable embedding indexes are guaranteed never to mix vectors from different embedding spaces
+by accident. 
+    - Another example are "chunk" views such as those created for document chunking or video segmentation, which are
+  always in sync with the base table.
 
 ## Gen AI application example: indexing a video database
 
@@ -179,6 +178,29 @@ app = FastAPI()
 app.include_router(api)
 ```
 
+## Why use Pixeltable for ML
+
+- **Automatic observability**
+  - Computed columns in Pixeltable record the recipe for how a piece of derived data (eg, the score of a model's output
+or a particular image transformation) is created, and also where it lives.
+
+  - The alternative, a bunch of scripts and pile of data files with suggestive names like 'experiment_17.json', quickly gets
+out of hand.
+
+
+- **Easy data sharing within a team**
+  - A Pixeltable table comprises all structured/tabular data, all unstructured/media data, and, crucially, all of the
+metadata needed to make sense of a data set. It can be shared with anyone on your team by turning it into a hosted
+table in Pixeltable Cloud (available from the free tier).
+
+  - The alternative, a gzipped archive of a CSV plus a bunch of media/text files plus a script to reassemble everything
+into a working system, is messy and error-prone.
+
+
+- **Automatic data and schema versioning**
+  - Pixeltable automatically keeps track of all data changes - adding more derived data and also adding more data samples -
+and lets you inspect the version history and also revert your most recent changes.
+
 ## ML example: scoring images in bulk
 
 **Scripts and notebooks** Pixeltable tables also work without a service. Here, a script scores photos with your own
@@ -224,17 +246,79 @@ After you retrain the model, `Photos.recompute_columns('quality')` scores every 
 
 ## When not to use Pixeltable
 
-**You need a drop-in replacement for Postgres.**
-If Postgres fits your data and your application doesn't compute much of it with models, stay with Postgres or a hosted
+- **You need a drop-in replacement for Postgres.**
+  - If Postgres fits your data and your application doesn't compute much of it with models, stay with Postgres or a hosted
 Postgres service.
 
-**You need an analytical database.**
-Pixeltable runs models over large datasets, but TPC-DS-style queries that scan and aggregate billions of rows belong
+
+- **You need an analytical database.**
+  - Pixeltable runs models over large datasets, but TPC-DS-style queries that scan and aggregate billions of rows belong
 in a data warehouse.
 
-**You need to control the exact path of every byte through your system**  
-Pixeltable gives you complete control over your application/domain logic, but comes with its own set of components for
-data plumbing and serving.
+
+- **You need to control the exact path of every byte through your system**  
+  - Pixeltable gives you complete control over your application/domain logic, but comes with its own set of components for
+storing and indexing table data and creating serving endpoints.
+
+
+- **You need custom UDFs with exactly-once semantics**
+  - An example would be a UDF that makes a deposit to a user's bank account. This is best handled by a workflow system
+  such as Temporal.
+
+## FAQ
+
+<details>
+<summary>Do I have to replace my Postgres database?</summary>
+
+No. Pixeltable runs next to your existing database, and the two aren't connected: you move data between them as
+between any two databases. `pxt.io` imports SQL query results, CSV, Parquet and other formats, and `export_sql()`,
+`export_parquet()` and `to_pytorch_dataset()` copy a table or query out.
+
+</details>
+
+<details>
+<summary>Where is my data stored?</summary>
+
+Locally, the first `pxt` command starts a background process with Pixeltable's own PostgreSQL. Media files go to local
+disk or to your own S3, GCS or Azure bucket. Media columns also accept URLs, such as `s3://` URLs: Pixeltable keeps the
+reference and downloads the file into a local cache when it needs it.
+[How it works](https://docs.pixeltable.com/overview/how-it-works#the-catalog)
+
+</details>
+
+<details>
+<summary>How do I use my own Anthropic/OpenAI/... account to make inference calls?</summary>
+
+(missing text)
+</details>
+
+<details>
+<summary>How do I run it in production?</summary>
+
+`pxt schema update app.py my_app` creates the tables in `app.py`, and `pxt service update app.py my_app` starts the
+services. You can run the same app on your own servers, inside your own FastAPI app, or on Pixeltable Cloud, which
+scales the services for you. [Self-hosting](https://docs.pixeltable.com/howto/deployment/overview)
+
+</details>
+
+<details>
+<summary>What happens when a model call fails?</summary>
+
+By default, the whole insert fails and stores nothing. With `insert(..., on_error='ignore')`, Pixeltable stores the
+rows and records the error in the failed cell, and `pxt recompute --errors-only` reruns just those cells. API calls
+stay within the provider's rate limits, and Pixeltable retries rate-limit errors.
+[When computed columns run](https://docs.pixeltable.com/overview/how-it-works#when-computed-columns-run)
+
+</details>
+
+<details>
+<summary>What does adding a model column cost?</summary>
+
+Adding a model column to a table with data calls the model once for every existing row. `pxt schema diff` lists the
+changes before `pxt schema update` applies them. After you change a column's definition, `pxt recompute` reruns it and
+the columns that depend on it.
+
+</details>
 
 
 ## Contributing
