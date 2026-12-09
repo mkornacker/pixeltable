@@ -16,6 +16,7 @@ The commits are on the `readme` branch of mkornacker/pixeltable. In commit 5dd88
 | Eric Dill | 2026-12-03 | 5dd88098 | `README.md`, `readme7.md` | [eric-dill-2026-12-03-transcript.md](eric-dill-2026-12-03-transcript.md) |
 | Randy Zwitch | 2026-12-04 | 5dd88098 | `README.md`, `readme7.md`, `readme-new-1.md` | [randy-zwitch-2026-12-04-transcript.md](randy-zwitch-2026-12-04-transcript.md) |
 | Justin Rosenthal | 2026-12-07 | 9c48d98f | `README.md`, `readme-new-2.md` | [justin-rosenthal-2026-12-07-transcript.md](justin-rosenthal-2026-12-07-transcript.md) |
+| Brandon Rohrer | 2026-12-09 | eb58b522 | `README.md`, `readme-new-3.md` | [brandon-rohrer-2026-12-09-transcript.md](brandon-rohrer-2026-12-09-transcript.md) |
 
 ## Eric Dill (2026-12-03)
 
@@ -453,3 +454,187 @@ failures such as a stale vector index.
 
 In the call, Marcel answered the last two questions: a UDF can run arbitrary code, but Pixeltable doesn't checkpoint
 the way Temporal does.
+
+## Brandon Rohrer (2026-12-09)
+
+Started in robotics, then did computational methods and algorithms research at a national lab. Data scientist since
+2013, now a machine learning engineer working on pipelines and orchestration. Recently joined Patreon, whose posts mix
+video, audio, images and long-form text. He calls himself a little AI-skeptical, and he glanced at the repository and
+the website before the call.
+
+### README.md (read first)
+
+**1. Describe Pixeltable**
+
+> Pixeltable is an abstraction that covers some pretty complex tools, like the backend database, orchestration, how it
+> gets connected and then how it gets served, so that you can specify it with a short file rather than [building] all of
+> that up from scratch with a lot of different languages and interfaces.
+
+**2. Applications**
+
+> I happen to work at Patreon, and we work with posts that are multimedia, that have videos, audio, images, and some of
+> them are long-form text, and we have to handle each of those separately and think about them separately. This seems
+> like a way to unify that and simplify a lot of our tooling.
+
+**3. What would keep you from using it**
+
+> We often end up doing things like optimizing, whether for cost or for latency, where we're down in the internals of
+> the tools that write the tables, read the tables and index the tables. I don't have enough information yet, but I
+> would want to make sure that we had full visibility and the ability to get down in and make those changes: that it was
+> not a sealed black box.
+
+**4. Unanswered questions**
+
+> I felt like my first-level questions all got answered: What is this? Why was it created? Where does it fit in the tool
+> space? ... Next-level questions: when I love something, I try to find the limits, where it breaks. So: great, what
+> can't this do? ... I'm curious where the limits of that are and how it behaves at those limits.
+
+Questions and comments while reading:
+
+> A question that comes to mind: if I need to get behind the scenes and play with it, can I, or is that not allowed? But
+> also, it sure would be nice to spin up a prototype without having to think about all of that.
+
+> What was not immediately obvious is that this is not an AI tool itself, but it is a tool that AI agents can use well,
+> because of the nature of the interface. ... So my take is: yes, this is something agents can build with, but that
+> actually wasn't the problem it was originally built to solve.
+
+> "Embedding index," in my table: when I see this, I just imagine all the behind-the-scenes work that goes on there. And
+> it makes me think I would want to understand what happens, and its limitations, better before leaning on it too
+> heavily.
+
+> "Why we built it." ... It's a lot to digest, so I would probably skip it for a first skim, but the length of it
+> communicates that there's a lot of thought in the detail, which I love.
+
+### readme-new-3.md (read second)
+
+From the headings, Brandon first jumped to "When not to use", because it talks about the limits. Marcel asked him to
+read as if he hadn't seen the first README. He then read the rest, but skipped "Why use Pixeltable to build Gen AI
+application services" and the FAQ.
+
+**1. Describe Pixeltable**
+
+> It's a database like Postgres, but for images, videos, audio, anything you want to put in it: multimedia.
+
+**2. Applications**
+
+> Something like this seems like it would be very useful for taking, say, a Patreon post with multimedia, storing it,
+> indexing it, and then being able to retrieve it quickly and serve it, say, in response to a search. It would take all
+> of those steps and encapsulate them.
+
+**3. What would keep you from using it**
+
+> The scale question would be a big one. I would definitely want to get a better sense of where it would break. I have
+> confidence that it's customizable, but I'd still like to understand the limitations there. But at this point, it
+> seemed like the next step would be to actually take it, build a prototype out of it, and see what happened.
+
+> Oh, and I suppose the costs too, because right now we spend a fair amount of money on all of this functionality, and
+> if that price tag goes up or down significantly, that would also be a factor in the decision-making.
+
+He wasn't sure about the Apache license; Marcel confirmed that it places no limits on commercial use.
+
+**4. Unanswered questions**
+
+> So, the limitations of scale. I'm still curious about exactly what is possible to do, what's easy to do, and what
+> would require customization, as far as extending how things are processed or adding a new format. So, understanding
+> those boundaries a little bit better. And then, like I said, cost and support effort.
+
+Comments while reading:
+
+> And then, oh, "When not to use." Oh my gosh. This immediately is interesting to me.
+
+> "Control the exact path of every byte." Yeah. This is like: hey, you're willing to let some things be determined by
+> the tool. That's fair, and saying that outright builds my confidence that it's not pretending to be all things to all
+> people.
+
+> "Complex orchestration logic via computed columns and views." This immediately makes me think of some combination of
+> dbt and, in general, Airflow: calculating things, transforming things.
+
+> "Comprehensive functionality for" all these: sounds very good. That's a very large claim, and I would be interested in
+> going deeper, but even basic functionality for all of those is huge.
+
+> "Transcribe": that is a ridiculously small number of lines of code to do that work. That's what jumps out at me.
+
+> Can we track lineage? That's something in the back of my mind now.
+
+> If you get to millions or billions or trillions of images, where does it fall over? Because that becomes a different
+> design problem each time.
+
+### After the questions (00:31)
+
+Marcel answered some of the open questions. An app moves from local development to the cloud unchanged; he said the
+README doesn't spell that out. In the cloud, services autoscale. Model calls will soon be able to run in your own
+Baseten or Modal account. He didn't ask the four questions again. Brandon's statements are grouped by question where
+they answer one, and by topic otherwise.
+
+**2. Applications**
+
+At the end, Marcel asked what kind of media Patreon handles:
+
+> We do things like transcribing the audio, and stripping the audio out of the video; some of the examples you showed
+> are very relevant. Also, when it comes to moderation, we need to have models run on the images to make sure they meet
+> our moderation guidelines. And then, of course, just a whole lot of text that's useful to summarize and index and be
+> able to compare similarity on. We run embeddings on them.
+
+**3. What would keep you from using it**
+
+> I'm still fairly new at the company, and I don't know the exact level and extent of our data infra and data
+> engineering teams: how much of this they would be willing to let go of, and how much they would need to hold on to.
+> But I'm imagining that, especially the smaller the team, and the more you wanted to set all of this up with minimal
+> people, this would be a powerful lever [?] for that.
+
+> I spend a lot of time responding to warnings and alerts, and then tweaking our orchestration pipeline so that they
+> happen less often. So, just making sure we had observability into all of that and the ability to tweak things when
+> they break. ... Just making sure we're not locked out of any piece of that, that we have full ability to tinker and
+> improve: that would be big to me, too.
+
+**The Gen AI section**
+
+Marcel asked why Brandon had skipped "Why use Pixeltable to build Gen AI application services":
+
+> Initially I was skipping to the end, because I really liked that other part. ... I may have just been too excited to
+> get to what was below. And I think also, honestly, for me the ML applications are more applicable. So this didn't ping
+> me quite as brightly.
+
+Marcel asked for a better term than "Gen AI applications":
+
+> This is probably a very good way to do it. I'm a little bit AI-skeptical. ... That said, as a sales pitch, I would
+> absolutely lead with this, because this is the way to go. And the parts calling out the minimal stack. And this is
+> something that I should have read more carefully the first time through: "minimal request latency." It's easy to build
+> tooling that just induces a lot of latency, so this is important to me.
+
+Marcel asked whether "prevents the most common operational failures" makes sense, and whether it is a nice-to-have or
+solves a real pain point:
+
+> I feel like it's nice to have, and this is something I would love to dig deeper into, with further evaluation. ... But
+> as soon as I change something, how many things do I have to change to get off that happy path and induce new failures?
+> That's just a question in the back of my mind. But this is good. This is what I feel is the core proposition here: all
+> these pieces take so much wrangling, and Pixeltable has done the wrangling.
+
+Marcel explained the claim with the example: the audio column always contains playable audio, and passing a text or
+document column to the transcription model is a type error, much as the Rust compiler rules out certain memory errors.
+Brandon:
+
+> Yes. And I think that's what I take away when I see this: that is the promise of this. I don't have to specify sample
+> rates or encodings or anything like that. ... That's both the promise and also, always in the back of my mind: how
+> hard would that be to break? How wild would I have to get before I violated some assumption there?
+
+**Agents**
+
+Brandon raised agents himself:
+
+> I'm also trying to channel other engineers who are very AI-forward: the notion of being able to do with one pair of
+> hands what would have taken a dozen is really appealing. ... So I think the point is that the specification file is
+> terse enough, and the interaction with it is short enough, that it's a really crisp handle for AI to get in. ... I
+> don't know how to communicate that briefly; I'd have to give that more time.
+
+Marcel said that the API was designed for agents, and that the README doesn't say so: type checks catch mistakes early,
+agents discover functions through the CLI, and error messages suggest a fix. Brandon:
+
+> I think the notion of "here's a tool to do this that is built for agents": it's got an emphasis on evals and
+> verifiers, it's built to be naturally constraining in a productive direction, and it's built to have its functionality
+> discoverable by agents. ... If I'm a coder who likes to think of myself as a master of puppets who sends agents forth
+> to do things, and you're saying, "Hey, this will give your agent very long arms in this multimodal data area, and let
+> it use all of these tools in a very effective way," I think that would be a good pitch.
+
+At the end, Marcel listed his takeaways: the scaling limits, a description of how scaling works, and the limits of
+extensibility.
