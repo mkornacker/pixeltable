@@ -79,18 +79,24 @@
 ## Gen AI application example: indexing a video database
 
 Pixeltable lets you create serving backends for online applications that deal with media data and/or have
-complex orchestration logic.
+complex orchestration logic:
+- Create table structures, custom logic, and HTTP services programmatically, in Python source files.
+- Use the CLI to create tables in your database and start and stop services, from the source files.
 
 To make this more concrete, let's create a serving system for an application that allows users to upload videos and
-search them via text or image similarity.
+search them via text or image similarity. Pixeltable syntax is very compact, and we can implement the complete
+sample application in a single file, `app.py`.
 
 ### Step 1: Transcribe videos
 
-A model call is a column definition. On insert, Pixeltable extracts the audio, runs Whisper and stores both results in
-the row, in the same transaction.
+**Audio extraction and model inference as computed columns**
+- When inserting a row into the `Videos` table, you only pass in the video (as a local file path or URI).
+- Pixeltable then extracts its audio, runs Whisper on the audio and stores both results in the row.
 
 ```python
 import pixeltable as pxt
+
+# Pixeltable comes with a large library of built-in model inference and media-related functions
 from pixeltable.functions import whisper
 from pixeltable.functions.uuid import uuid7
 from pixeltable.functions.video import extract_audio
@@ -100,20 +106,29 @@ TableModel = pxt.model_base()
 class Videos(TableModel, name='videos'):
     # an auto-generated id as primary key
     id = pxt.Column(value=uuid7(), primary_key=True)
+    
     # input column
     video: pxt.Video
+    
     # output columns
     audio = extract_audio(video, format='mp3')
     transcript = whisper.transcribe(audio, model='base.en')
 ```
 
-### Step 2: Index sentences
+### Step 2: Index sentences and frames
 
-A materialized view that never needs a refresh. Inserting a video adds its sentences, already embedded and indexed, and
-deleting it removes them. There's no separate vector database to keep in sync.
+**Automatically updated views**
+- `Sentences` has one row per sentence of each transcript
+- `Frames` has one row per second of video
+- When inserting, updating or deleting rows in the `Videos` table, Pixeltable automatically keeps the `Sentences`
+  and `Frames` views in sync.
+- This includes updating the embedding indexes created in the views, so there is no need for a separate vector db.
 
 ```python
 from pixeltable.functions.huggingface import clip
+
+# string_splitter and frame_iterator are used to create views;
+# users can also create custom iterators for complex structure transformations ("chunking")
 from pixeltable.functions.string import string_splitter
 from pixeltable.functions.video import frame_iterator
 
@@ -126,18 +141,24 @@ class Sentences(
     base=Videos,
     iterator=string_splitter(Videos.transcript.text, separators='sentence'),
 ):
-    # string_splitter() adds a column named text
+    # string_splitter() adds a column named 'text'
+    
+    # we're adding an embedding index on the 'text' column
     __indexes__ = [pxt.EmbeddingIndex(text, embedding=clip_embed)]
+    
 
 class Frames(TableModel, name='frames', base=Videos, iterator=frame_iterator(Videos.video, fps=1)):
     # frame_iterator() adds a column named frame
+    
+    # we're adding an embedding index on the 'frame' column
     __indexes__ = [pxt.EmbeddingIndex(frame, embedding=clip_embed)]
 ```
 
-### Step 3: Serve uploads and search, by text and image
+### Step 3: Serve uploads and search
 
-`FastAPIRouter` is a FastAPI `APIRouter` that creates routes from your tables, with no handler code. `POST /videos`
-stores the upload and runs the transcription, sentence splitting and embedding before it responds.
+**Generated routes** `FastAPIRouter` is a FastAPI `APIRouter` that creates routes from your tables and queries. Your
+own FastAPI handlers can also query the tables directly.
+
 
 ```python
 from fastapi import FastAPI
@@ -152,13 +173,17 @@ def search_text(query: str):
     return sorted(sentences + frames, key=lambda row: row['sim'])
 
 api = FastAPIRouter()
+
 # POST /videos stores the upload and returns a job URL; Pixeltable computes the rest in the background
 api.add_insert_route(Videos, path='/videos', uploadfile_inputs=[Videos.video], outputs=[Videos.id], background=True)
+
 api.add_query_route(path='/search', query=search_text)
 
 app = FastAPI()
 app.include_router(api)
 ```
+
+### Step 4: Create the table structures and start the service
 
 ## Why use Pixeltable to build Gen AI application services
 
