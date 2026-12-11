@@ -164,26 +164,48 @@ own FastAPI handlers can also query the tables directly.
 from fastapi import FastAPI
 from pixeltable.serving import FastAPIRouter
 
-@pxt.query
-def search_text(query: str):
-    s_sim = Sentences.text.similarity(string=query)
-    sentences = Sentences.order_by(s_sim, asc=False).limit(5).select(Sentences.id, sim=s_sim).collect()
-    f_sim = Frames.frame.similarity(string=query)
-    frames = Frames.order_by(f_sim, asc=False).limit(5).select(Frames.id, sim=f_sim).collect()
-    return sorted(sentences + frames, key=lambda row: row['sim'])
-
 api = FastAPIRouter()
 
 # POST /videos stores the upload and returns a job URL; Pixeltable computes the rest in the background
 api.add_insert_route(Videos, path='/videos', uploadfile_inputs=[Videos.video], outputs=[Videos.id], background=True)
 
-api.add_query_route(path='/search', query=search_text)
-
 app = FastAPI()
 app.include_router(api)
+
+# GET /search?query=... merges the 5 closest sentences and the 5 closest frames, most similar first
+@app.get('/search')
+def search_text(query: str) -> list[dict]:
+    s_sim = Sentences.text.similarity(string=query)
+    # this query returns Sentences.id, which is the 'id' column of the 'Videos' base table
+    sentences = Sentences.order_by(s_sim, asc=False).limit(5).select(Sentences.id, sim=s_sim).collect()
+    f_sim = Frames.frame.similarity(string=query)
+    frames = Frames.order_by(f_sim, asc=False).limit(5).select(Frames.id, sim=f_sim).collect()
+    return sorted(list(sentences) + list(frames), key=lambda row: row['sim'], reverse=True)
 ```
 
 ### Step 4: Create the table structures and start the service
+
+You need Python 3.11 or later and the `ffmpeg` command-line tool, which Whisper uses to read audio. Whisper and CLIP
+run locally, so there's no API key to set. From the folder with `app.py`, run:
+
+```bash
+pip install -U 'pixeltable[serve]' openai-whisper transformers spacy
+python -m spacy download en_core_web_sm   # string_splitter() splits sentences with this model
+pxt init                                  # makes this folder a project
+pxt schema update app.py my_app           # creates the table, the two views and their indexes
+```
+
+Then start the service. Replace `PORT` with the printed port and `talk.mp4` with your video:
+
+```bash
+pxt service update app.py my_app    # starts the service and prints its URL
+curl -F video=@talk.mp4 http://127.0.0.1:PORT/videos
+# {"id": "...", "job_url": "http://127.0.0.1:PORT/_pxt/jobs/..."}
+curl 'http://127.0.0.1:PORT/search?query=pricing'
+# [{"id": "...", "sim": ...}, ...]
+```
+
+The upload returns before the transcription is done. Run `curl` on the `job_url` to see the job's status.
 
 ## Why use Pixeltable to build Gen AI application services
 
