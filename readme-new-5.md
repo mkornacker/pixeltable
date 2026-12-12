@@ -115,6 +115,9 @@ To make this more concrete, let's create a serving system for an application tha
 search them via text or image similarity. Pixeltable syntax is very compact, and we can implement the complete
 sample application in a single file, `app.py`.
 
+<details>
+<summary><b>Show the code</b></summary>
+
 ### Step 1: Transcribe videos
 
 **Audio extraction and model inference as computed columns**
@@ -235,6 +238,8 @@ curl 'http://127.0.0.1:PORT/search?query=pricing'
 
 The upload returns before the transcription is done. Run `curl` on the `job_url` to see the job's status.
 
+</details>
+
 ## Why use Pixeltable to build Gen AI application services
 
 - **A minimal stack to own**
@@ -255,16 +260,21 @@ orchestrate all steps in an optimal manner, with maximal overlap and pipelining.
 ## Physical AI example: reviewing and labeling robot episodes
 
 **Data engine** An episode is a video of a robot attempting one task, from teleoperation or a policy rollout. Here,
-Gemini reviews each episode and splits it into subtasks, SAM 3 labels the target object in every frame, and a text
-query finds edge cases.
+Gemini reviews each episode and splits it into subtasks, SAM 3 labels the target object in every frame of a successful
+episode, and a text query finds edge cases. A teleop station uploads each demo over HTTP and gets the review back.
+
+<details>
+<summary><b>Show the code</b></summary>
 
 ```python
 # robot.py
 import pixeltable as pxt
 import pixeltable.functions as pxtf
+from fastapi import FastAPI
 from pixeltable.functions import gemini
 from pixeltable.functions.huggingface import clip, sam3_for_segmentation
 from pixeltable.functions.video import frame_iterator
+from pixeltable.serving import FastAPIRouter
 
 TableModel = pxt.model_base()
 
@@ -285,11 +295,23 @@ class Episodes(TableModel, name='episodes'):
 
 clip_embed = clip.using(model_id='openai/clip-vit-base-patch32')
 
-class Frames(TableModel, name='frames', base=Episodes, iterator=frame_iterator(Episodes.video, fps=2)):
+class Frames(
+    TableModel,
+    name='frames',
+    base=Episodes.where(Episodes.review.success == True),
+    iterator=frame_iterator(Episodes.video, fps=2),
+):
     # boxes, masks and scores of every instance of the episode's target object
     objects = sam3_for_segmentation(frame, text=Episodes.target)
 
     __indexes__ = [pxt.EmbeddingIndex(frame, embedding=clip_embed)]
+
+api = FastAPIRouter()
+# POST /episodes stores a demo and returns Gemini's review
+api.add_insert_route(Episodes, path='/episodes', uploadfile_inputs=[Episodes.video], outputs=[Episodes.review])
+
+app = FastAPI()
+app.include_router(api)
 ```
 
 ```bash
@@ -308,23 +330,58 @@ Episodes.insert('episodes.csv', source_format='csv')
 failed = Episodes.where(Episodes.review.success == False).select(Episodes.video, Episodes.review.reason).collect()
 
 # edge cases: the 20 frames closest to a description, with their time in the episode
-sim = Frames.frame.similarity(string='a mug lying on the floor')
-drops = Frames.order_by(sim, asc=False).limit(20).select(Frames.frame, Frames.frame_attrs.time, Frames.task).collect()
+sim = Frames.frame.similarity(string='a human hand near the gripper')
+hands = Frames.order_by(sim, asc=False).limit(20).select(Frames.frame, Frames.frame_attrs.time, Frames.task).collect()
 
 # the subtasks of successful episodes, as language annotations for VLA training
 done = Episodes.where(Episodes.review.success == True).select(Episodes.video, Episodes.task, Episodes.review.steps)
 pxt.io.export_parquet(done, 'annotations')
 ```
 
-SAM 3 and CLIP run locally. `facebook/sam3` is gated: request access on Hugging Face and run `huggingface-cli login`
-first. The review calls Gemini with your `GEMINI_API_KEY`. When you insert more episodes, Pixeltable reviews, labels and
-indexes only the new ones.
+Then start the service for the teleop stations. Replace `PORT` with the printed port and `demo.mp4` with a recorded
+demo:
+
+```bash
+pxt service update robot.py robot  # starts the service and prints its URL
+curl -F video=@demo.mp4 -F task='put the red mug on the shelf' -F target='red mug' http://127.0.0.1:PORT/episodes
+# {"review": {"success": false, "reason": "...", "steps": [...]}}
+```
+
+`Frames` is a [filtered view](https://docs.pixeltable.com/platform/views): it has rows only for successful episodes, so
+a failed episode costs one Gemini call and no SAM 3 or CLIP work. An upload of a failed demo returns as soon as the
+review is done; for a successful demo, the response also waits for the frame labels. SAM 3 and CLIP run locally.
+`facebook/sam3` is gated: request access on Hugging Face and run `huggingface-cli login` first. The review calls Gemini
+with your `GEMINI_API_KEY`. When you insert more episodes, Pixeltable reviews, labels and indexes only the new ones.
+
+</details>
+
+## Why use Pixeltable for physical AI
+
+The arguments in [Why use Pixeltable for ML](#why-use-pixeltable-for-ml) apply to robot episodes as well. Two more are
+specific to physical AI:
+
+- **Frames without copies**
+  - Frames and their labels are rows in a view over the episode video. Pixeltable decodes a frame when a query needs
+    it, and each frame row keeps its episode's columns and its time in the episode.
+
+  - The alternative is folders of extracted JPEGs (108,000 per camera per hour at 30 fps) and a lookup table from file
+    name back to episode and timestamp. Every script that touches the data has to keep the two in sync.
+
+
+- **Feedback while the operator is still at the station**
+  - A teleop station uploads each demo over HTTP, and the response contains the VLM's review, so the operator can
+    re-record a failed demo before the scene changes.
+
+  - The alternative is a nightly QA script whose report arrives after the operator has gone home.
 
 
 ## ML example: scoring images in bulk
 
 **Scripts and notebooks** Pixeltable tables also work without a service. Here, a script scores photos with your own
 PyTorch model in batches of 32 and turns the best photos into a PyTorch training set.
+
+<details>
+<summary><b>Show the code</b></summary>
 
 ```python
 # photos.py
@@ -362,6 +419,8 @@ dataset = good.select(image=Photos.image.resize((224, 224))).to_pytorch_dataset(
 ```
 
 After you retrain the model, `Photos.recompute_columns('quality')` scores every photo again.
+
+</details>
 
 ## Why use Pixeltable for ML
 
