@@ -17,6 +17,8 @@ The commits are on the `readme` branch of mkornacker/pixeltable. In commit 5dd88
 | Randy Zwitch | 2026-12-04 | 5dd88098 | `README.md`, `readme7.md`, `readme-new-1.md` | [randy-zwitch-2026-12-04-transcript.md](randy-zwitch-2026-12-04-transcript.md) |
 | Justin Rosenthal | 2026-12-07 | 9c48d98f | `README.md`, `readme-new-2.md` | [justin-rosenthal-2026-12-07-transcript.md](justin-rosenthal-2026-12-07-transcript.md) |
 | Brandon Rohrer | 2026-12-09 | eb58b522 | `README.md`, `readme-new-3.md` | [brandon-rohrer-2026-12-09-transcript.md](brandon-rohrer-2026-12-09-transcript.md) |
+| Vinod Anbalagan | 2026-12-11 | 0e551e3f | `readme-new-4.md` | [vinod-anbalagan-2026-12-11-transcript.md](vinod-anbalagan-2026-12-11-transcript.md) |
+| Christian Beedgen | 2026-12-11 | 0e551e3f | `readme-new-4.md` | [christian-beedgen-2026-12-11-transcript.md](christian-beedgen-2026-12-11-transcript.md) |
 
 ## Eric Dill (2026-12-03)
 
@@ -638,3 +640,231 @@ agents discover functions through the CLI, and error messages suggest a fix. Bra
 
 At the end, Marcel listed his takeaways: the scaling limits, a description of how scaling works, and the limits of
 extensibility.
+
+## Vinod Anbalagan (2026-12-11)
+
+Data analyst in supply chain, then machine learning: an internship, and research at Cohere's open source lab on whether
+language models understand nuance and culture. Now preparing for a PhD in robot learning, and not working for a company.
+He knew Pixeltable from Hugo's podcast and had used the skill. He also read the README just before the call, so Marcel
+asked him to read it as a new user would.
+
+### readme-new-4.md (the only README)
+
+**1. Describe Pixeltable**
+
+> I feel like it does all the things I need: it does RAG, it does transcription, and I can do all this with my agent. So
+> I would say it's automating agentic multimodal workflows.
+
+**2. Applications**
+
+> Yes. The one I was talking about: robot learning is one. And two: when I fine-tune vision-language models, I have to
+> make a dataset. ... That job would be done like this with Pixeltable. It'll be super fast if I could import a VLM and
+> do the annotation, and calculated columns as well ... I haven't been thinking about apps in the last year or so,
+> because I've been thinking about how we make a golden dataset and how we can use that to fine-tune models.
+
+**3. What would keep you from using it**
+
+> Scale. I'm still not sure how fast it would be. So, speed and scale, if I have to do it in large volumes. And also, I
+> would like to know: does it happen on my device, or is it happening in the cloud?
+
+**4. Unanswered questions**
+
+> I think in terms of text, it answered whatever I need: how it's used, what it is and what it is not. Something I would
+> love to have is a small demo video at the top about the top five features. It could be fast, whatever, seconds to a
+> minute, showing the top five features of Pixeltable.
+
+Comments while reading:
+
+> The first thing is: I wonder if this part is for an agent or for me.
+
+He meant the "For agents" link at the top, and came back to it after the questions.
+
+> The first thing I'm thinking is that here I would want to say it more prominently, because a lot of students and
+> researchers would use Pixeltable, and they might not always have Anthropic and OpenAI. They might use small models
+> from Hugging Face [?]. So I think it would be a good option to explicitly say: we also have local models.
+
+> Oh, that's great: "Where is my data stored?" It's one of the first questions I had when I started with Pixeltable.
+
+> "How does this scale?" Oh, yeah, that'll be really good to have, about scale, because I do have a use case that I
+> don't think Pixeltable talks about yet. A huge space in AI research is dataset formation. ... So that is something I
+> thought could be added: how to build a dataset with Pixeltable, so that it could be done at scale.
+
+Marcel pointed him to the ML example and asked whether it shows a PyTorch export. Neither of them saw it at first; then
+Vinod found `to_pytorch_dataset()`:
+
+> Something I would do often is to build things and send them to Hugging Face as Parquet [?]. So, yeah, it's great to
+> have this in there.
+
+### After the questions (00:23)
+
+Marcel started to ask about the old README, which Vinod had read before. After a short break, Vinod went on to links and
+agents instead. Marcel didn't ask the four questions again.
+
+**Links and agents**
+
+> I went into the "For agents" link. I wasn't sure if it stayed raw for a reason: the "For agents" link goes to a raw
+> Markdown file. So I was not sure if it was for me or for an agent, or if it has the MCP information.
+
+> The documentation is great, though. So I wonder if the "For agents" link could point at the documentation link for
+> agents. That would be ideal as well, because the "For agents" documentation section is quite detailed.
+
+Marcel agreed that the README needs more links, perhaps in the top sections. Vinod described the documentation of
+Adaption, a company that builds synthetic datasets:
+
+> Now they have an interface with Claude Code or Codex: you can go into Cursor and just add how to make a dataset with
+> them.
+
+> They integrated MCP as well, so that it made workflows fluent.
+
+Marcel mentioned the MCP server, the skill, and `pxt skills`, and said he should link them from the README.
+
+**Benchmarks**
+
+> Something else that would be great to add: how fast is it? Maybe benchmark the speed of it on something, because
+> that'll be a great invitation for people.
+
+**2. Applications**
+
+At the end, he described his own Pixeltable project:
+
+> I took a silent film, and then I asked a model to find foley for it. I take a frame, and I used a model to explain
+> what's happening in the frame, and then I used another model to fetch sounds I can add for the frame: like adding
+> foley to a silent film.
+
+Marcel's takeaways: the demo video and more links in the README.
+
+## Christian Beedgen (2026-12-11)
+
+Not an ML engineer, and his company's work isn't multimodal: that morning, he had added categorization to the entity
+extraction in case investigations, and the AI had written evals for it as unit tests. He knew a little about Pixeltable
+before the call. The transcription starts as he begins to read, and the transcript omits the end of the call, which was
+about other topics.
+
+### readme-new-4.md (the only README)
+
+**1. Describe Pixeltable**
+
+> It's like dbt but for media and AI. ... If you are working with a lot of workflows that involve multimodal workflows
+> that involve inference, and you need a way to track what the f\*\*\* is actually happening, you can basically do this
+> with Pixeltable, because it is a database underneath, versus random scripts [?] that nobody understands anymore.
+
+**2. Applications**
+
+> I am not really very multimodal and I'm not really an ML guy. ... One of the things that I have actually been doing
+> this morning is updating some of our case investigation stuff, the entity extraction, and added categorization to it,
+> and I'm trying to basically prove that with a prompt it does the right thing. So the AI wrote me a bunch of evals for
+> it, basically as unit tests, and now I'm thinking maybe it could be useful for that, but I would have to think about
+> that more.
+
+He also described two hobby projects. His UniFi Protect cameras record clips of animals around his house, but they don't
+say which animal:
+
+> I mean, nerd Christian could imagine maybe just prototyping something with Pixeltable for that, and basically it pulls
+> the latest snippets from the UDM, uploads them and then runs that.
+
+> Well, the other thing I could imagine is use it to download songs and run one of those splitter things ... we can now
+> demix audio, right, and the stems basically. And instead of doing it on demand, just basically dump a bunch of files
+> into a folder, set up one table once that basically does the demix ...
+
+**3. What would keep you from using it**
+
+> I mean, I need a reason for it, but let's assume I have a reason. I mean, honestly, I would probably just point Claude
+> at it at this point. So, if Claude doesn't understand it, that would keep me from using it realistically.
+
+**4. Unanswered questions**
+
+> I know what I'm going to say next is going to be upsetting, but it's still not really clear: why, what is it and why
+> do I want to do it? You know, what are sort of three killer use cases that this allows me to do, right?
+
+Marcel suggested a "What can I do with Pixeltable?" section after "What is Pixeltable":
+
+> Yeah, I would probably put it even at the top. ... Because if I don't even know what it does and you dump me straight
+> into "multi-user transactional data management system," you know, average Joe Python weekend hacker is probably just
+> going to be like...
+
+Marcel said that near the top might be good enough.
+
+Comments while reading:
+
+> Okay, so "multi-user, transactional database management system." You can also store media. So, this is pretty well
+> written. This doesn't read like slop.
+
+> This starts with what it is, right? But I don't really know what I can do with it.
+
+On "AI-optimal DevX" in "What's included":
+
+> I would call this developer experience.
+
+> Yeah, there's a lot of how here in general, versus why. So I think for somebody coming in completely cold, my initial
+> sense is still that you might want to start with three sample use cases up here to get people excited.
+
+In step 2, he wasn't sure whether `Sentences` and `Frames` are new tables or columns of `Videos`:
+
+> And now I would be wondering whether this is actually a new table, or whether, given that it says "base=Videos" here,
+> that means that there's no columns added to the other table ...
+
+> So I guess these are separate... These are probably just new tables, but with foreign keys or something into the
+> videos, so that I can look at this video and then link it and then list the sentences.
+
+> Yeah. And look, this is considerably less magic. Like, this is considerably less confusing than the last thing you
+> showed me, because I think here it just sort of shows the steps ... One thing I could imagine is that for the
+> impatient, which is probably all of us to some degree, just give a quick summary of what the steps are, right? ... So
+> basically, we're going to show you this in four steps, and then a brief thing as to what each step is.
+
+In step 4:
+
+> I would much prefer uv, frankly, because pip always f\*\*\* me up.
+
+Marcel said that uv works.
+
+> I think you probably want to at some point here say: and now you go to this URL and search for it, right? Now go to
+> this URL to upload the first thing, and then go to this URL to search something. At this level, when people curl [?]
+> things on the command line, they can probably tease it apart, but most folks will probably just copy-paste this and
+> not fully understand what the routes are and stuff.
+
+> Yeah, I feel like this "Why" thing should go to the top. I'm not sure that this is the optimal benefit statement for
+> somebody that comes in cold. But these are just notoriously hard to write.
+
+On `TableModel` and the PyTorch `model` in the ML example:
+
+> Oh, this TableModel thing here just says this is actually a table. This is confusing, because it says model here and
+> then you say model there, but there's two different models.
+
+### After the questions (00:18)
+
+**The tagline**
+
+Christian asked about "A database system for Gen AI applications":
+
+> The interesting thing about this is that it is obviously a database, and I know that part is pretty crucial about it,
+> right? But it's also a runtime, right?
+
+Marcel agreed that Pixeltable is an orchestration system too: the data you generate ends up in the database
+automatically.
+
+> The database system might just be too narrow. People might just think: oh, but why do I need another database? I have
+> Supabase [?], or I have, I don't know, Postgres, or whatever the f\*\*\*.
+
+Marcel asked what else to call it:
+
+> Maybe "database and runtime system," you know, because you are serving applications.
+
+Marcel said that "data infrastructure for Gen AI applications" would be too general:
+
+> No, like just literally, you know, like: it's a principled way of building applications that's based on a multimodal
+> database, something like that, right? I know that's not short enough, but you might be able to sort of slam that
+> around a bit more.
+
+**Dataset curation and evals**
+
+Marcel mentioned dataset curation as the other use case, with an eval as a typical example. Christian:
+
+> Dataset curation would be like: okay, which snippets from various... like, maybe we get a couple customer traces and
+> this and that, can we use for evals, and how do we map that, and the version that.
+
+> And then you tell it: okay, in our case it's these case investigations, pull in three more and see whether the
+> classifier, the sort of pseudo-classifier we have, still works. Of course it breaks, and you start changing the
+> prompt. There's also the versioning of that, right?
+
+Marcel's takeaway: a "What can I do with Pixeltable?" section near the top. Christian said he would probably go through
+the installation steps himself later.

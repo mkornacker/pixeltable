@@ -335,12 +335,7 @@ reference and downloads the file into a local cache when it needs it.
 <details>
 <summary>How do I use my own Anthropic/OpenAI/... account to make inference calls?</summary>
 
-Pixeltable calls each provider's API directly with your key, so the provider bills your account. Locally, set the
-provider's environment variable, such as `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`, before the first `pxt` command. Or
-add `api_key = '...'` to the provider's section of `~/.pixeltable/config.toml`, such as `[openai]`. On Pixeltable
-Cloud, store the key as a secret: `pxt secret set pxt://myorg OPENAI_API_KEY=sk-...`.
-[Configuration](https://docs.pixeltable.com/platform/configuration) lists the variable for each provider.
-
+(missing text)
 </details>
 
 <details>
