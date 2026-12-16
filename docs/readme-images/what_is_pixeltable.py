@@ -62,6 +62,7 @@ POINTS = [
 # GitHub's light and dark colors for page text and code
 THEMES = {
     'light': {
+        'page_bg': '#ffffff',
         'title': '#1f2328',
         'text': '#59636e',
         'code_bg': '#f6f8fa',
@@ -75,6 +76,7 @@ THEMES = {
         'comment': '#59636e',
     },
     'dark': {
+        'page_bg': '#0d1117',
         'title': '#f0f6fc',
         'text': '#9198a1',
         'code_bg': '#151b23',
@@ -95,10 +97,12 @@ CODE_PAD = 16.0
 TITLE_SIZE = 14.5
 TEXT_SIZE = 13.5
 TEXT_LINE = 19.0
-LEFT_WIDTH = 320.0
+LEFT_WIDTH = 300.0
 POINT_GAP = 14.0
 # width of the README column on github.com
 WIDTH = 838.0
+# the background in the page color shows as a card in a viewer that picks the other theme's image
+MARGIN = 12.0
 
 
 class Font:
@@ -204,7 +208,7 @@ def render(theme: str) -> str:
     char_width = MONO.advance('x', CODE_SIZE)
     panel_w = max(len(line) for line in code_lines) * char_width + 2 * CODE_PAD
     panel_h = len(code_lines) * CODE_LINE + 2 * CODE_PAD
-    panel_x = WIDTH - panel_w
+    panel_x = WIDTH - 2 * MARGIN - panel_w
 
     blocks = []
     for title, text, first, last in POINTS:
@@ -220,7 +224,7 @@ def render(theme: str) -> str:
     for block in blocks:
         tops.append(y)
         y += block[4] + POINT_GAP
-    height = max(panel_y + panel_h, y - POINT_GAP) + 4
+    height = max(panel_y + panel_h, y - POINT_GAP) + 4 + 2 * MARGIN
 
     def line_top(i: int) -> float:
         return panel_y + CODE_PAD + i * CODE_LINE
@@ -270,7 +274,9 @@ def render(theme: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH:.0f}" height="{height:.0f}" '
         f'viewBox="0 0 {WIDTH:.0f} {height:.0f}" role="img">\n<title>{title}</title>\n'
-        f'<defs>\n' + '\n'.join(canvas.defs.values()) + '\n</defs>\n' + '\n'.join(canvas.body) + '\n</svg>\n'
+        f'<defs>\n' + '\n'.join(canvas.defs.values()) + '\n</defs>\n'
+        f'<rect width="{WIDTH:.0f}" height="{height:.0f}" rx="8" fill="{colors["page_bg"]}"/>\n'
+        f'<g transform="translate({MARGIN:g},{MARGIN:g})">\n' + '\n'.join(canvas.body) + '\n</g>\n</svg>\n'
     )
 
 
