@@ -29,14 +29,14 @@ hosted service.
 ## What can I do with Pixeltable
 
 **Backends for generative AI apps**\
-[chat with your videos and documents](https://docs.pixeltable.com/use-cases/multimodal-backend),
+[Chat with your videos and documents](https://docs.pixeltable.com/use-cases/multimodal-backend),
 [agents with tools and memory](https://docs.pixeltable.com/use-cases/agentic-workflows), AI image and
-video generation, structured data from PDFs and scans, each served over HTTP from one Python file
+video generation, structured data from PDFs and scans, each served over HTTP from a single source file.
 
 **Dataset curation and evals for ML**\
-model and prompt evals with LLM judges, golden sets from production traces,
+Model and prompt evals with LLM judges, golden sets from production traces,
 synthetic fine-tuning data,
-[versioned training sets for PyTorch](https://docs.pixeltable.com/use-cases/media-processing)
+[versioned training sets for PyTorch](https://docs.pixeltable.com/use-cases/media-processing).
 
 ## What is Pixeltable
 
