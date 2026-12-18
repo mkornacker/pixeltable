@@ -8,8 +8,8 @@ After reading each README variant, the interviewee answered four questions:
 4. **Unanswered questions:** which of your questions didn't the README answer?
 
 Answers are quotes from the edited transcripts, shortened with "...". Plain text between quotes is context added here.
-The commits are on the `readme` branch of mkornacker/pixeltable. In commit 5dd88098, `readme-new-1.md` is called
-`readme2.md`.
+The commits are on the `readme` branch of mkornacker/pixeltable, except 98f067e7, which merged PR #2132 into main of
+pixeltable/pixeltable. In commit 5dd88098, `readme-new-1.md` is called `readme2.md`.
 
 | Interviewee | Date | Commit | READMEs, in reading order | Transcript |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@ The commits are on the `readme` branch of mkornacker/pixeltable. In commit 5dd88
 | Brandon Rohrer | 2026-12-09 | eb58b522 | `README.md`, `readme-new-3.md` | [brandon-rohrer-2026-12-09-transcript.md](brandon-rohrer-2026-12-09-transcript.md) |
 | Vinod Anbalagan | 2026-12-11 | 0e551e3f | `readme-new-4.md` | [vinod-anbalagan-2026-12-11-transcript.md](vinod-anbalagan-2026-12-11-transcript.md) |
 | Christian Beedgen | 2026-12-11 | 0e551e3f | `readme-new-4.md` | [christian-beedgen-2026-12-11-transcript.md](christian-beedgen-2026-12-11-transcript.md) |
+| Sam Pullara | 2026-12-17 | 98f067e7 | `README.md` from PR #2132 | [sam-pullara-2026-12-17-transcript.md](sam-pullara-2026-12-17-transcript.md) |
 
 ## Eric Dill (2026-12-03)
 
@@ -868,3 +869,160 @@ Marcel mentioned dataset curation as the other use case, with an eval as a typic
 
 Marcel's takeaway: a "What can I do with Pixeltable?" section near the top. Christian said he would probably go through
 the installation steps himself later.
+
+## Sam Pullara (2026-12-17)
+
+Comes from the coding agent side. About 15 minutes before the call, he had told his agent to port his app Remember When
+to Pixeltable, and he had probably seen the README before ("I must have seen it before"). He read the README on GitHub,
+as PR #2132 merged it. The call also covered the port, before and after the reading.
+
+### README.md from PR #2132 (the only README)
+
+**1. Describe Pixeltable**
+
+> Pixeltable helps your agents build multimodal pipelines.
+
+Before asking, Marcel said that the questions wouldn't work well on Sam, because he knew Pixeltable already.
+
+**2. Applications**
+
+> This was an example: turning Remember When into an app.
+
+**3. What would keep you from using it**
+
+> It needs to be faster.
+
+His port ran far slower than the native app:
+
+> Pixeltable is extremely slow for doing the work that Remember When does.
+
+> The native version does about 10,000 per minute or more.
+
+**4. Unanswered questions**
+
+> The error stuff was at the very end, but that was one thing I noticed was missing at the beginning. There are some
+> definitions of things... if they were explained more naturally in English, with references to their real names,
+> like...
+
+On UDFs:
+
+> Every function is user-defined, but what do you mean? ... Maybe there's a better way to describe it, like "if you need
+> to do custom logic for your use case." That's what they're for, right? Custom processing for your stuff. People need
+> to know why they would look at the UDF documentation.
+
+On primary keys:
+
+> And the primary key stuff: it wasn't really explained why I would want that. Why isn't it the name of my video? How am
+> I supposed to find this? I don't even know what these UUIDs are. Why would I use them as the way to look something up?
+> Am I supposed to guess one?
+
+Comments while reading:
+
+On the About text in the sidebar of the GitHub repository, "The backend agents build with - Multimodal database,
+orchestration, and serving in one file," which Marcel has since changed:
+
+> That's a little awkward as the About.
+
+On "serves them over HTTP" in the opening paragraph:
+
+> "serves them": on the web? As an API, as a web API?
+
+On "What can I do with Pixeltable":
+
+> I would also highlight things like complex multimodal pipelines. You're talking about how you're an orchestrator. I
+> would mention pipelines in here, as something you would replace with this.
+
+On "Multi-user, transactional database management system":
+
+> Normally it's local, like I'm running it right now. It is multi-user in theory, but that's not the way I use it out of
+> the box.
+
+On "locally or in S3":
+
+> I would change "S3" to "object stores," and then in parentheses list the ones that are supported.
+
+On "computed columns and views":
+
+> But for many people, this may be an introduction to the terms, as they may have never made a computed column or view.
+> Most people who use databases have probably only used static views, is my guess.
+
+On coding agents:
+
+> I wonder if people want to see coding agents specifically as integrations, from the other side. Coming from the coding
+> agent background, I'm going to quickly scroll up here and see if there's a skill. I don't see one, and it hasn't been
+> mentioned yet, so I don't know how to teach my agent...
+
+> Cursor doesn't exist anymore, but that's okay. ... I would make sure that you're grabbing the agent of the day, so
+> Antigravity should probably be in that list now.
+
+On "UDFs/UDAs" in "What's included":
+
+> I don't know if this includes custom ones.
+
+On the SDKs:
+
+> Someone might wonder: what do I do if all my stuff's written in Rust now?
+
+In Example 1:
+
+> This is much longer than I [expected].
+
+> I import whisper, import uuid7. It's a little bit of boilerplate that's going to be confusing. This was introduced out
+> of nowhere: a primary key for this stuff. Why is that necessary?
+
+> One thing that people might wonder is: what happens if there's an exception? We haven't really talked about that, like
+> if it runs out of memory.
+
+> This is very implicit, but okay. I guess that's something you just have to know about string_splitter. And it doesn't
+> look like I can name it, which makes me wonder: what if I have two string splitters?
+
+On the search handler, which returns the sentences and the frames as two lists:
+
+> I would probably wonder: what would be a nice way to combine those two? How do I find the very best match?
+
+On the installs in step 4:
+
+> Since it's all declarative, it'd be pretty cool if it could install stuff for me, without me having to know what to
+> install.
+
+> Without looking at this document each time, how would I know that? It's awkward. Since it's all declarative anyway, it
+> ought to be able to declaratively install its dependencies somehow.
+
+In Example 2:
+
+> Still, some of the tables had primary keys and some of them don't, and it's not exactly clear what the primary [key is
+> for].
+
+On "When not to use Pixeltable":
+
+> This isn't to replace Postgres. Good. It's not Snowflake. That's understandable. That's pretty short.
+
+On the FAQ:
+
+> One of the questions they might ask is: how do I use my subscription with this, and is that legal? You shouldn't, and
+> it probably isn't. Ah, here's one of my questions from above: "the whole insert fails and stores nothing." Very good
+> description.
+
+### The Remember When port (00:00 and 00:25)
+
+**The Postgres upgrade**
+
+Before the reading, Sam reported that the port stopped because Pixeltable didn't upgrade its Postgres, maybe because of
+an old vector index:
+
+> But I would have expected a migration to occur.
+
+Marcel said that Pixeltable has migration code and migration tests, but maybe none for the vector index.
+
+**Performance**
+
+The port used no CPU and no GPU. Sam shared the repository with Marcel, who wants to debug it. The agent's code creates
+its tables with create_table calls, and Marcel said that it should have used a class-based schema. Sam had pointed the
+agent at the Pixeltable directory, not at the skill. With the skill installed, the agent found that the port opens a
+SQLite file on every row, and it planned a rebuild. Sam wanted to keep the schema; Marcel recommended a redesign,
+because the old schema refers to UDFs that the agent had already identified as wrong. Sam will keep pushing to the
+shared repository:
+
+> But I don't think you'll get as fast as mine.
+
+Marcel expects the rebuild to set a reasonable baseline; from there, they can see where Pixeltable has to improve.

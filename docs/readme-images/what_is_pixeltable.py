@@ -26,10 +26,10 @@ POINTS = [
     ),
     (
         'Media and document column types',
-        'Video, audio, images, documents and arrays; Pixeltable handles the files, locally or in S3.',
+        'Video, audio, images, documents and arrays; Pixeltable handles the files, locally or in object stores.',
     ),
     (
-        'Complex orchestration logic via computed columns and views',
+        'Complex orchestration logic via computed columns',
         'Model inference and media transformations are part of your data schema.',
     ),
     (
@@ -283,7 +283,8 @@ def render(lang: str, theme: str) -> str:
             f'<rect x="{hx0:.2f}" y="{hy0:.2f}" width="{hx1 - hx0:.2f}" height="{hy1 - hy0:.2f}" rx="4" '
             f'fill="{colors["accent"]}" fill-opacity="0.1" stroke="{colors["accent"]}" stroke-opacity="0.6"/>'
         )
-        sx, sy = LEFT_WIDTH + 12, tops[k] + TEXT_LINE / 2
+        sx = max(SANS_BOLD.width(line, TITLE_SIZE) for line in title_lines) + 17
+        sy = tops[k] + len(title_lines) * TEXT_LINE / 2
         ex, ey = hx0 - 2, (hy0 + hy1) / 2
         angle = math.atan2(ey - sy, ex - sx)
         cos, sin = math.cos(angle), math.sin(angle)
