@@ -1,10 +1,11 @@
 """Write what-is-pixeltable-{python,typescript}-badges-{light,dark}.svg: the four points of what_is_pixeltable.py, each
-with a numbered badge, and the code of what_is_pixeltable_files.py, with the same badge on a tinted band behind each
+with a numbered chip, and the code of what_is_pixeltable_files.py, with the same chip on a tinted band behind each
 point's code lines.
 
-The accent colors meet WCAG 2.0 AA (4.5:1) as text on the card, on the badge fills and on the bands, and so do the
-text colors on each of their backgrounds. Requires the packages of what_is_pixeltable.py and the Noto Sans Mono
-fonts in /usr/share/fonts.
+Each point has a solid color, for its number chip and side bar, and a tint, for the band behind its code lines. The
+colors meet WCAG 2.0 AA: each numeral on its chip and each code color on each tint reaches 4.5:1, and each solid on the
+plate 3:1. The solids also differ in lightness, which keeps them apart for color-blind readers. Requires the packages
+of what_is_pixeltable.py and the Noto Sans Mono fonts in /usr/share/fonts.
 """
 
 import re
@@ -20,66 +21,68 @@ MONO_BOLD = Font('/usr/share/fonts/truetype/noto/NotoSansMono-Bold.ttf', 'N')
 
 
 @dataclass
-class Accent:
-    color: str  # badge number, badge outline and bar
-    fill: str  # badge background
-    band: str  # background of the code lines
+class PointColor:
+    solid: str  # number chip and side bar
+    tint: str  # band behind the point's code lines
 
 
 @dataclass
 class Palette:
+    plate: str
     card: str
-    border: str
-    panel: str
     header: str
-    title: str  # titles, file names and code
+    rule: str
+    title: str  # titles and file names
     text: str
+    code: str
     keyword: str
-    string: str
-    number: str
-    accents: list[Accent]
+    string: str  # strings and numbers
+    numeral: str  # number on a chip
+    points: list[PointColor]
 
 
 PALETTES = {
     'light': Palette(
-        card='#f3efe6',
-        border='#dcd4c6',
-        panel='#fffdf9',
+        plate='#f3efe6',
+        card='#fffdf9',
         header='#f9f5ee',
-        title='#1c2541',
-        text='#63656b',
+        rule='#dcd4c6',
+        title='#000d2b',
+        text='#6a6c72',
+        code='#000d2b',
         keyword='#4a5471',
-        string='#56617a',
-        number='#5c6370',
-        accents=[
-            Accent('#535dab', '#dfdff4', '#ececf9'),
-            Accent('#79622a', '#f9e1b0', '#fff3d5'),
-            Accent('#885132', '#f6d1bc', '#f9e4d8'),
-            Accent('#8e3654', '#f2cad6', '#f6dde4'),
+        string='#606369',
+        numeral='#ffffff',
+        points=[
+            PointColor('#5461a7', '#ececf9'),
+            PointColor('#8b720f', '#fff3d5'),
+            PointColor('#914428', '#f9e4d8'),
+            PointColor('#771b3f', '#f6dde4'),
         ],
     ),
     'dark': Palette(
-        card='#1c1b19',
-        border='#3b372f',
-        panel='#232120',
-        header='#2a2826',
-        title='#efe9de',
-        text='#b2aa9c',
-        keyword='#a9b3cf',
-        string='#bcc4d6',
-        number='#bdb7ab',
-        accents=[
-            Accent('#999fce', '#383841', '#35343a'),
-            Accent('#bf9c47', '#403723', '#3a3326'),
-            Accent('#cd9677', '#43362e', '#3c332d'),
-            Accent('#d48ea6', '#443438', '#3e3134'),
+        plate='#201d1a',
+        card='#272421',
+        header='#2e2c29',
+        rule='#46413c',
+        title='#ece8e0',
+        text='#a7a39c',
+        code='#e8e5df',
+        keyword='#b1b5cb',
+        string='#afaba4',
+        numeral='#201d1a',
+        points=[
+            PointColor('#aaaee5', '#31313f'),
+            PointColor('#e6c66a', '#403827'),
+            PointColor('#de9273', '#3c2d25'),
+            PointColor('#c57189', '#3b282e'),
         ],
     ),
 }
 
 PAD = 20.0
-BADGE = 22.0
-BAND_BADGE = 19.0
+CHIP = 22.0
+BAND_CHIP = 19.0
 NUMBER_SIZE = 12.5
 POINT_GAP = 28.0
 COLUMN_GAP = 22.0
@@ -88,7 +91,7 @@ CODE_LINE = 21.0
 HEADER_H = 38.0
 NAME_SIZE = 12.5
 CODE_PAD_Y = 12.0
-# room for the band badges left of the code
+# room for the band chips left of the code
 GUTTER = 38.0
 PANEL_GAP = 16.0
 
@@ -109,46 +112,48 @@ def colored_lines(example: Example, palette: Palette) -> list[list[tuple[str, st
     """Split the code into lines of (text, color), with keywords, strings and numbers set off from the rest."""
     lines: list[list[tuple[str, str]]] = [[]]
     for ttype, value in example.lexer.get_tokens(example.code):
-        if re.fullmatch(r'\d+(\.\d+)?', value) is not None:
-            color = palette.number
-        elif ttype in Token.Literal.String:
+        if re.fullmatch(r'\d+(\.\d+)?', value) is not None or ttype in Token.Literal.String:
             color = palette.string
         elif ttype in Token.Keyword or ttype in Token.Operator.Word or ttype in Token.Name.Decorator:
             color = palette.keyword
         else:
-            color = palette.title
+            color = palette.code
         for j, part in enumerate(value.split('\n')):
             if j > 0:
                 lines.append([])
             if part != '':
                 lines[-1].append((part, color))
-    return lines[: len(example.code.splitlines())]
+    code_lines = example.code.splitlines()
+    # the lexer splits a decorator into several tokens; color the whole decorator as one
+    for i, line in enumerate(code_lines):
+        if line.lstrip().startswith('@'):
+            lines[i] = [(text, palette.keyword) for text, _ in lines[i]]
+    return lines[: len(code_lines)]
 
 
-def badge(canvas: Canvas, n: int, x: float, cy: float, size: float, accent: Accent) -> None:
+def chip(canvas: Canvas, n: int, x: float, cy: float, size: float, solid: str, numeral: str) -> None:
     canvas.body.append(
-        f'<rect x="{x:.2f}" y="{cy - size / 2:.2f}" width="{size:g}" height="{size:g}" rx="5" fill="{accent.fill}" '
-        f'stroke="{accent.color}" stroke-width="1.2"/>'
+        f'<rect x="{x:.2f}" y="{cy - size / 2:.2f}" width="{size:g}" height="{size:g}" rx="5" fill="{solid}"/>'
     )
     label = str(n)
     label_x = x + size / 2 - SANS_BOLD.width(label, NUMBER_SIZE) / 2
-    canvas.text(SANS_BOLD, label, label_x, cy + NUMBER_SIZE * 0.36, NUMBER_SIZE, accent.color)
+    canvas.text(SANS_BOLD, label, label_x, cy + NUMBER_SIZE * 0.36, NUMBER_SIZE, numeral)
 
 
 def draw_panel(canvas: Canvas, panel: Panel, palette: Palette) -> None:
     x, y, w, h, r = panel.x, panel.y, panel.w, panel.h, 8
     canvas.body.append(
-        f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="{r}" fill="{palette.panel}"/>'
+        f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="{r}" fill="{palette.card}"/>'
     )
     hy = y + HEADER_H
     canvas.body.append(
         f'<path d="M{x:.2f},{hy:.2f} V{y + r:.2f} Q{x:.2f},{y:.2f} {x + r:.2f},{y:.2f} H{x + w - r:.2f} '
         f'Q{x + w:.2f},{y:.2f} {x + w:.2f},{y + r:.2f} V{hy:.2f} z" fill="{palette.header}"/>'
     )
-    canvas.body.append(f'<path d="M{x:.2f},{hy:.2f} H{x + w:.2f}" stroke="{palette.border}" stroke-width="1"/>')
+    canvas.body.append(f'<path d="M{x:.2f},{hy:.2f} H{x + w:.2f}" stroke="{palette.rule}" stroke-width="1"/>')
     canvas.body.append(
         f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="{r}" fill="none" '
-        f'stroke="{palette.border}" stroke-width="1"/>'
+        f'stroke="{palette.rule}" stroke-width="1"/>'
     )
     canvas.text(MONO_BOLD, panel.file.name, x + 16, y + HEADER_H / 2 + NAME_SIZE * 0.35, NAME_SIZE, palette.title)
 
@@ -161,7 +166,7 @@ def render(lang: str, theme: str) -> str:
     panel_w = GUTTER + max(len(line) for f in all_files for line in f.example.code.splitlines()) * char_width + 14
     panel_x = WIDTH - PAD - panel_w
     code_x = panel_x + GUTTER
-    title_x = PAD + BADGE + 12
+    title_x = PAD + CHIP + 12
     text_w = panel_x - COLUMN_GAP - title_x
 
     blocks = []
@@ -191,16 +196,16 @@ def render(lang: str, theme: str) -> str:
     ]
 
     canvas.body.append(
-        f'<rect x="0.5" y="0.5" width="{WIDTH - 1:g}" height="{height - 1:g}" rx="10" fill="{palette.card}" '
-        f'stroke="{palette.border}" stroke-width="1"/>'
+        f'<rect x="0.5" y="0.5" width="{WIDTH - 1:g}" height="{height - 1:g}" rx="10" fill="{palette.plate}" '
+        f'stroke="{palette.rule}" stroke-width="1"/>'
     )
-    for k, ((title_lines, text_lines, block_h), accent) in enumerate(zip(blocks, palette.accents)):
+    for k, ((title_lines, text_lines, block_h), point) in enumerate(zip(blocks, palette.points)):
         top = stack_y + k * pitch
-        badge_cy = top + TEXT_LINE / 2
-        badge(canvas, k + 1, PAD, badge_cy, BADGE, accent)
-        bar_x = PAD + BADGE / 2
+        chip_cy = top + TEXT_LINE / 2
+        chip(canvas, k + 1, PAD, chip_cy, CHIP, point.solid, palette.numeral)
+        bar_x = PAD + CHIP / 2
         canvas.body.append(
-            f'<path d="M{bar_x:.2f},{badge_cy + BADGE / 2 + 6:.2f} V{top + block_h - 4:.2f}" stroke="{accent.color}" '
+            f'<path d="M{bar_x:.2f},{chip_cy + CHIP / 2 + 6:.2f} V{top + block_h - 4:.2f}" stroke="{point.solid}" '
             f'stroke-width="2" stroke-linecap="round"/>'
         )
         baseline = top + TEXT_LINE / 2 + TITLE_SIZE * 0.35
@@ -213,14 +218,14 @@ def render(lang: str, theme: str) -> str:
 
     for panel in (app, udfs):
         draw_panel(canvas, panel, palette)
-    for k, ((panel, first, last), accent) in enumerate(zip(targets, palette.accents)):
+    for k, ((panel, first, last), point) in enumerate(zip(targets, palette.points)):
         y0 = panel.line_top(first) + 1
         y1 = panel.line_top(last) + CODE_LINE - 1
         canvas.body.append(
             f'<rect x="{panel.x + 6:.2f}" y="{y0:.2f}" width="{panel.w - 12:.2f}" height="{y1 - y0:.2f}" rx="5" '
-            f'fill="{accent.band}"/>'
+            f'fill="{point.tint}"/>'
         )
-        badge(canvas, k + 1, panel.x + 9, (y0 + y1) / 2, BAND_BADGE, accent)
+        chip(canvas, k + 1, panel.x + 9, (y0 + y1) / 2, BAND_CHIP, point.solid, palette.numeral)
     for panel in (app, udfs):
         for i, tokens in enumerate(colored_lines(panel.file.example, palette)):
             x = code_x
