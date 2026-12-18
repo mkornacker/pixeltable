@@ -20,7 +20,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/pixeltable)](https://pypi.org/project/pixeltable/)
 
 Declare your tables as Python classes, with model calls and media transformations as computed columns. Pixeltable
-runs them as data arrives, stores the results and serves them over HTTP.
+runs them as data arrives, stores the results and serves them to your application through API endpoints.
 
 Pixeltable is open source, built by the co-creators of Apache Parquet and Apache Impala. It runs locally on its
 own PostgreSQL instance, and [Pixeltable Cloud](https://docs.pixeltable.com/cloud) runs the same code as a
@@ -31,7 +31,7 @@ hosted service.
 **Backends for generative AI apps**\
 [Chat with your documents](https://docs.pixeltable.com/use-cases/multimodal-backend),
 [agents with tools and memory](https://docs.pixeltable.com/use-cases/agentic-workflows), AI image and
-video generation, complex orchestration pipelines involving media files and documents, structured data from PDFs and scans, each served over HTTP from a single source file.
+video generation, complex orchestration pipelines involving media files and documents, structured data from PDFs and scans, each served as an API from a single source file.
 
 **Dataset curation and evals for ML**\
 Model and prompt evals with LLM judges, golden sets from production traces,
