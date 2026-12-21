@@ -8,8 +8,8 @@ After reading each README variant, the interviewee answered four questions:
 4. **Unanswered questions:** which of your questions didn't the README answer?
 
 Answers are quotes from the edited transcripts, shortened with "...". Plain text between quotes is context added here.
-The commits are on the `readme` branch of mkornacker/pixeltable, except 98f067e7, which merged PR #2132 into main of
-pixeltable/pixeltable. In commit 5dd88098, `readme-new-1.md` is called `readme2.md`.
+The commits are on the `readme` branch of mkornacker/pixeltable, except 98f067e7, 907885f4 and 8e7271fd, which are on
+main of pixeltable/pixeltable. In commit 5dd88098, `readme-new-1.md` is called `readme2.md`.
 
 | Interviewee | Date | Commit | READMEs, in reading order | Transcript |
 |---|---|---|---|---|
@@ -20,6 +20,7 @@ pixeltable/pixeltable. In commit 5dd88098, `readme-new-1.md` is called `readme2.
 | Vinod Anbalagan | 2026-12-11 | 0e551e3f | `readme-new-4.md` | [vinod-anbalagan-2026-12-11-transcript.md](vinod-anbalagan-2026-12-11-transcript.md) |
 | Christian Beedgen | 2026-12-11 | 0e551e3f | `readme-new-4.md` | [christian-beedgen-2026-12-11-transcript.md](christian-beedgen-2026-12-11-transcript.md) |
 | Sam Pullara | 2026-12-17 | 98f067e7 | `README.md` from PR #2132 | [sam-pullara-2026-12-17-transcript.md](sam-pullara-2026-12-17-transcript.md) |
+| Yuying Zhang | 2026-12-21 | 907885f4 or 8e7271fd | `README.md` on main | [yuying-zhang-2026-12-21-transcript.md](yuying-zhang-2026-12-21-transcript.md) |
 
 ## Eric Dill (2026-12-03)
 
@@ -1026,3 +1027,96 @@ shared repository:
 > But I don't think you'll get as fast as mine.
 
 Marcel expects the rebuild to set a reasonable baseline; from there, they can see where Pixeltable has to improve.
+
+## Yuying Zhang (2026-12-21)
+
+Leads the architecture and development of the query optimization infrastructure for Google's F1 query platform. C++ is
+Yuying's strongest language, with Python for prototyping. Alison Hill ran this interview; Marcel didn't attend. The
+transcript and this summary omit the details of the application Yuying is building.
+
+Alison's format differed from ours. The call started with Yuying's background and applications, Alison answered Yuying's
+questions during the reading, and Alison asked only two of the four questions. So this section has questions 1 and 3 as
+Alison asked them, a note on Yuying's applications under question 2, and Yuying's questions among the comments while
+reading. Question 4 is missing: Alison answered each question as Yuying raised it, so none were left unanswered at the
+end.
+
+### README.md on main (the only README)
+
+Yuying read either 907885f4 (`readme-new-8.md`) or 8e7271fd (Alison's PR #2142): PR #2142 reached main at about the time
+Yuying opened the README.
+
+**1. Describe Pixeltable**
+
+Alison asked how Yuying would describe Pixeltable to a peer at Google, and what Yuying had thought it was before the
+call. Alison had explained error handling during the reading, which shaped the answer:
+
+> When we first joined the call, I thought of Pixeltable primarily as a multimodal database with integrated AI model
+> execution and vector search: essentially a convenient way to combine PostgreSQL, a vector database and machine
+> learning libraries.
+
+> If I were describing Pixeltable to a colleague at Google now, I would call it a declarative data processing and
+> orchestration system for multimodal workflows, built around database abstractions. What differentiates it for me is
+> the ability to treat computational failures as queryable data and selectively recompute affected results.
+
+**2. Applications**
+
+Alison didn't ask this after the reading. At the start of the call, Yuying described two applications in development,
+one for video search and one for manufacturing quality inspection; their details are omitted.
+
+**3. What would keep you from using it**
+
+Alison asked twice. During the reading:
+
+> So it's not going to be an immediate blocker to adopting Pixeltable for the prototype. What I would consider before
+> committing to it for production would be scalability, execution control, query [?] optimization and model lifecycle,
+> things like that.
+
+At the end of the call:
+
+> Mostly nothing at this moment. I don't see anything that would stop me from using Pixeltable for the initial prototype
+> of [the application].
+
+Comments while reading:
+
+On the Videos table in Example 1:
+
+> The one thing that stands out to me is that you're treating model inference as part of the data schema rather than a
+> separate processing pipeline. I really like this abstraction.
+
+> When we insert a video, does the row become visible immediately, or does the transaction wait until both audio
+> extraction and transcription finish?
+
+After Alison explained iterators and views:
+
+> One thing I would suggest is illustrating the relationship: one parent video, multiple segment rows, and computed
+> transcripts and embeddings attached to each segment.
+
+On error handling, after Alison explained `on_error` ignore and queryable errors:
+
+> When I initially read the README, my impression was that Pixeltable simplifies multimodal data processing and model
+> orchestration. What I didn't immediately understand was that it also solves a meaningful part of production failure
+> management.
+
+> What I would recommend is adding a short section to this README: configure a computed column with `on_error` ignore,
+> and query failed computations using the error metadata.
+
+> In fact, the operational side might be Pixeltable's most compelling value proposition for me. Integrating Hugging Face
+> models, generating embeddings and building vector search interfaces are relatively straightforward, I think.
+
+On "When not to use Pixeltable":
+
+> The statement about controlling the exact data path gives me a little pause [?], though. Coming from a query
+> optimization background, I would like to understand which execution parameters developers can configure and which are
+> abstracted away.
+
+On the FAQ:
+
+> It answers several of my earlier questions, including error recovery, retries and production deployment. I think it
+> would be better to move some of these answers higher. The operational guarantees are important enough to be part of
+> the main value proposition, rather than something developers discover at the bottom of the README.
+
+On retries:
+
+> But what matters to me isn't just having automatic retries; it's having intelligent, granular and observable recovery.
+
+Yuying agreed to a follow-up call with Marcel.
