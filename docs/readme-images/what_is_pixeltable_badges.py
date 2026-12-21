@@ -1,4 +1,4 @@
-"""Write what-is-pixeltable-{python,typescript}-badges-{light,dark}.svg: the four points of what_is_pixeltable.py, each
+"""Write what-is-pixeltable-{python,typescript}-{light,dark}.svg: the four points of what_is_pixeltable.py, each
 with a numbered chip, and the code of what_is_pixeltable_files.py, with the same chip on a tinted band behind each
 point's code lines.
 
@@ -246,4 +246,4 @@ if __name__ == '__main__':
     out_dir = Path(__file__).parent
     for lang in APPS:
         for theme in PALETTES:
-            (out_dir / f'what-is-pixeltable-{lang}-badges-{theme}.svg').write_text(render(lang, theme))
+            (out_dir / f'what-is-pixeltable-{lang}-{theme}.svg').write_text(render(lang, theme))
