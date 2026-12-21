@@ -67,7 +67,7 @@ class HealthResponse(BaseModel):
 
 class LsEntry(BaseModel):
     path: str
-    kind: Literal['table', 'view', 'snapshot', 'replica', 'dir']
+    kind: Literal['table', 'view', 'snapshot', 'dir']
     num_rows: int | None = None
     num_cols: int | None = None
     last_version: int | None = None
@@ -213,7 +213,6 @@ class RecomputeBody(BaseModel):
     path: str
     columns: list[str]
     errors_only: bool = False
-    cascade: bool = True
     dry_run: bool = False  # validate the request as the real run does and report the plan, without recomputing
 
 

@@ -420,7 +420,7 @@ def recompute(req: Request) -> models.RecomputeResponse:
     if body.dry_run:
         columns = t._check_recompute(*body.columns, errors_only=body.errors_only)
         return models.RecomputeResponse(path=path, columns=columns, num_rows=t.count(), dry_run=True)
-    status = t.recompute_columns(*body.columns, errors_only=body.errors_only, cascade=body.cascade)
+    status = t.recompute_columns(*body.columns, errors_only=body.errors_only)
     return models.RecomputeResponse(
         path=path,
         columns=status.updated_cols,
@@ -771,7 +771,7 @@ def _get_dir_children(tree: list[TreeNode], dir_path: str) -> list[TreeNode]:
 
 
 def _to_entry(node: TreeNode, details: bool) -> models.LsEntry:
-    # pxt kinds: 'directory' | 'table' | 'view' | 'snapshot' | 'replica' (see pixeltable.types.TableKind)
+    # pxt kinds: 'directory' | 'table' | 'view' | 'snapshot' (see pixeltable.types.TableKind)
     if node['kind'] == 'directory':
         return models.LsEntry(path=node['path'], kind='dir')
     entry = models.LsEntry(path=node['path'], kind=node['kind'], last_version=node['version'])
