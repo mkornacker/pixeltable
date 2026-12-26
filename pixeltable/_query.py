@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import copy
 import hashlib
+import itertools
 import json
 import urllib.parse
 from pathlib import Path
@@ -631,11 +632,15 @@ class Query(QueryBase):
 
     def _tail(self, n: int = 10, *, media_as_urls: bool = False) -> ResultSet:
         if self.order_by_clause is not None:
+            # one order_by() call per run of keys with the same direction
+            reversed_order = '.'.join(
+                f'order_by(..., asc={not asc})' for asc, _ in itertools.groupby(asc for _, asc in self.order_by_clause)
+            )
             raise excs.RequestError(
                 excs.ErrorCode.UNSUPPORTED_OPERATION,
                 'tail() cannot be used with order_by(): tail() returns the last rows in insertion order. To get the '
-                'last n rows in the order of order_by(), swap `asc=True` (the default) and `asc=False` in each '
-                '`order_by()` call and use `limit(n).collect()`, which returns them last row first.',
+                f'last n rows in the order of order_by(), use `{reversed_order}.limit(n).collect()`, which returns '
+                'them last row first.',
             )
         if self._has_joins():
             raise excs.RequestError(

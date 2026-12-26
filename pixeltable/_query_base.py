@@ -930,7 +930,9 @@ class QueryBase(ABC):
         return self.group_by(*exps)
 
     def order_by(self, *expr_list: exprs.Expr, asc: bool = True) -> Self:
-        """Add an order-by clause to this Query.
+        """Order the rows of this Query.
+
+        A repeated call adds lower-priority sort keys.
 
         A current limitation is that each expression must have a SQL translation, which means that ordering by calls
         to user-defined `@pxt.udf` functions or JSON paths (or by unstored computed columns that include those) is
@@ -947,9 +949,8 @@ class QueryBase(ABC):
             A new query with the specified order-by clause.
 
         Raises:
-            Error: If the order-by clause is already specified,
-                or if the specified expression is invalid,
-                or refer to tables not in the Query.
+            Error: If an expression is invalid or refers to tables not in the Query, or if the Query has a sample
+                clause.
 
         Examples:
             Given the Query book from a table t with all its columns and rows:
@@ -975,8 +976,8 @@ class QueryBase(ABC):
                     '`order_by(t.created_at, asc=False)`, not column name strings.',
                 )
             e.check_method_refs()
-        order_by_clause = self.order_by_clause if self.order_by_clause is not None else []
-        order_by_clause.extend((e.copy(), asc) for e in expr_list)
+        existing = self.order_by_clause if self.order_by_clause is not None else []
+        order_by_clause = [*existing, *((e.copy(), asc) for e in expr_list)]
         return type(self)(
             from_clause=self._from_clause,
             select_list=self.select_list,

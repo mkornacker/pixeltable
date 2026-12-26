@@ -378,6 +378,15 @@ class TestQuery:
         t = test_tbl
         _ = t.select(t.c4, t.c2).order_by(t.c4).order_by(t.c2, asc=False).collect()
 
+        # a second order_by() adds sort keys to the new query, not to the original one
+        by_c4 = t.select(t.c4, t.c2).order_by(t.c4)
+        expected = repr(by_c4)
+        desc = by_c4.order_by(t.c2, asc=False).limit(2).collect()['c2']
+        asc = by_c4.order_by(t.c2).limit(2).collect()['c2']
+        assert desc[0] > desc[1]
+        assert asc[0] < asc[1]
+        assert repr(by_c4) == expected
+
         # invalid expr in order_by()
         with pxt_raises(pxt.ErrorCode.INVALID_EXPRESSION) as exc_info:
             _ = t.order_by(datetime.datetime.now()).collect()  # type: ignore[arg-type]
@@ -768,12 +777,17 @@ class TestQuery:
         res = t.where(t.c2 < 90).tail().to_pandas()
         assert np.all(res.c2 == list(range(80, 90)))
         # order_by() is an error
-        for asc in (True, False):
+        for query, hint in (
+            (t.order_by(t.c2), 'order_by(..., asc=False)'),
+            (t.order_by(t.c2, asc=False), 'order_by(..., asc=True)'),
+            (t.order_by(t.c4, t.c2), 'order_by(..., asc=False)'),
+            (t.order_by(t.c4).order_by(t.c2, asc=False), 'order_by(..., asc=False).order_by(..., asc=True)'),
+        ):
             with pxt_raises(
                 pxt.ErrorCode.UNSUPPORTED_OPERATION,
-                match=r'tail\(\) cannot be used with order_by\(\).* swap `asc=True` \(the default\) and `asc=False`',
+                match=r'tail\(\) cannot be used with order_by\(\).*' + re.escape(f'use `{hint}.limit(n).collect()`'),
             ):
-                _ = t.order_by(t.c2, asc=asc).tail(10)
+                _ = query.tail(10)
         # group_by() is an error
         with pxt_raises(
             pxt.ErrorCode.UNSUPPORTED_OPERATION, match=r'tail\(\) cannot be used with group_by\(\) or distinct\(\)\.'
