@@ -634,8 +634,8 @@ class Query(QueryBase):
             raise excs.RequestError(
                 excs.ErrorCode.UNSUPPORTED_OPERATION,
                 'tail() cannot be used with order_by(): tail() returns the last rows in insertion order. To get the '
-                'last n rows in the order of order_by(), reverse the order with `asc=False` and use '
-                '`limit(n).collect()`, which returns them last row first.',
+                'last n rows in the order of order_by(), swap `asc=True` (the default) and `asc=False` in each '
+                '`order_by()` call and use `limit(n).collect()`, which returns them last row first.',
             )
         if self._has_joins():
             raise excs.RequestError(

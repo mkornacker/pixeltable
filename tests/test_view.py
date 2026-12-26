@@ -1722,6 +1722,20 @@ class TestView:
             match=r"Cannot use if_exists='replace' with the same name as one of the view's own ancestors.",
         ):
             _ = pxt.create_view(p('my_view'), v1, if_exists='replace')
+
+        # the other modes don't suggest if_exists='replace'
+        for if_exists in ('error', 'ignore'):
+            for name, kind in (('my_view', 'view'), ('my_tbl', 'table')):
+                with pxt_raises(
+                    pxt.ErrorCode.PATH_ALREADY_EXISTS,
+                    match=rf'is an existing {kind}, and the new view is based on it\. Choose another path\.$',
+                ):
+                    _ = pxt.create_view(p(name), v1, if_exists=if_exists)
+                with pxt_raises(
+                    pxt.ErrorCode.PATH_ALREADY_EXISTS,
+                    match=rf'is an existing {kind}, and the new snapshot is based on it\. Choose another path\.$',
+                ):
+                    _ = pxt.create_snapshot(p(name), v1, if_exists=if_exists)
         v1.collect()
         pxt.drop_table(p('my_view'))
         pxt.drop_table(p('my_tbl'))

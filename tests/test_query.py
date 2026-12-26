@@ -768,8 +768,12 @@ class TestQuery:
         res = t.where(t.c2 < 90).tail().to_pandas()
         assert np.all(res.c2 == list(range(80, 90)))
         # order_by() is an error
-        with pxt_raises(pxt.ErrorCode.UNSUPPORTED_OPERATION, match=r'tail\(\) cannot be used with order_by\(\)'):
-            _ = t.order_by(t.c2).tail(10)
+        for asc in (True, False):
+            with pxt_raises(
+                pxt.ErrorCode.UNSUPPORTED_OPERATION,
+                match=r'tail\(\) cannot be used with order_by\(\).* swap `asc=True` \(the default\) and `asc=False`',
+            ):
+                _ = t.order_by(t.c2, asc=asc).tail(10)
         # group_by() is an error
         with pxt_raises(
             pxt.ErrorCode.UNSUPPORTED_OPERATION, match=r'tail\(\) cannot be used with group_by\(\) or distinct\(\)\.'
@@ -777,6 +781,8 @@ class TestQuery:
             _ = t.group_by(t.c2).tail(10)
         res = t.order_by(t.c2, asc=False).limit(3).collect()
         assert res['c2'] == [99, 98, 97]
+        res = t.order_by(t.c2, asc=True).limit(3).collect()
+        assert res['c2'] == [0, 1, 2]
 
         # sample() is an error
         for method in ('show', 'head', 'tail'):

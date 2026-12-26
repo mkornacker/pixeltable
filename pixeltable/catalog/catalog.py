@@ -3410,6 +3410,14 @@ class Catalog(CatalogBase):
             return None
 
         is_expected_type, has_other_base = _match_existing(obj, expected_obj_type, expected_snapshot, base)
+        is_ancestor = base is not None and obj._id in tuple(version.id for version in base.get_tbl_versions())
+
+        if is_ancestor and if_exists in (IfExistsParam.ERROR, IfExistsParam.IGNORE):
+            raise excs.AlreadyExistsError(
+                excs.ErrorCode.PATH_ALREADY_EXISTS,
+                f'Path {path!r} is an existing {obj._display_name()}, and the new '
+                f'{"snapshot" if expected_snapshot else "view"} is based on it. Choose another path.',
+            )
 
         # IfExistsParam.ERROR: Error given there is existing schema object
         if if_exists == IfExistsParam.ERROR:
@@ -3469,14 +3477,11 @@ class Catalog(CatalogBase):
                 f'{_other_type_hint(obj, expected_obj_type)}',
             )
 
-        # Check for circularity
-        if base is not None:
-            assert isinstance(obj, LocalTable)  # or else it would have been caught above
-            if obj._id in tuple(version.id for version in base.get_tbl_versions()):
-                raise excs.RequestError(
-                    excs.ErrorCode.UNSUPPORTED_OPERATION,
-                    "Cannot use if_exists='replace' with the same name as one of the view's own ancestors.",
-                )
+        if is_ancestor:
+            raise excs.RequestError(
+                excs.ErrorCode.UNSUPPORTED_OPERATION,
+                "Cannot use if_exists='replace' with the same name as one of the view's own ancestors.",
+            )
 
         # drop the existing schema object
         if isinstance(obj, Dir):

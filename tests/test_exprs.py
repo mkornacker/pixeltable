@@ -1329,6 +1329,50 @@ class TestExprs:
         ):
             _ = t.col.f4.upper()
 
+    def test_json_method_call_hints(self, db_root: DatabaseRoot) -> None:
+        """Calling a String or Timestamp method on untyped Json suggests a cast that works."""
+        t = pxt.create_table(db_root.make_catalog_path('test_tbl'), {'j': pxt.Json})
+        t.insert([{'j': {'name': 'abc', 'at': '2026-01-02T00:00:00', 'tags': ['a', 'b'], 'items': [{'name': 'a'}]}}])
+
+        with pxt_raises(
+            pxt.ErrorCode.INVALID_EXPRESSION,
+            match=re.escape('as in `j.name.astype(pxt.String | None).upper()`.'),
+            guide='json',
+        ):
+            _ = t.j.name.upper()
+        for call in (lambda: t.j.name.startswith('a'), lambda: t.j.name.startswith(substr='a')):
+            with pxt_raises(
+                pxt.ErrorCode.INVALID_EXPRESSION,
+                match=re.escape('as in `j.name.astype(pxt.String | None).startswith(...)`.'),
+                guide='json',
+            ):
+                _ = call()
+        with pxt_raises(
+            pxt.ErrorCode.INVALID_EXPRESSION,
+            match=re.escape(
+                '`year` is a Timestamp property: cast the value first and leave out the parentheses, as in '
+                '`j.at.astype(pxt.Timestamp | None).year`.'
+            ),
+            guide='json',
+        ):
+            _ = t.j.at.year()
+        res = t.select(
+            upper=t.j.name.astype(pxt.String | None).upper(),
+            starts=t.j.name.astype(pxt.String | None).startswith('a'),
+            year=t.j.at.astype(pxt.Timestamp | None).year,
+        ).collect()
+        assert list(res) == [{'upper': 'ABC', 'starts': True, 'year': 2026}]
+
+        # a slice or '*' returns a list, which can't be cast to String
+        assert t.select(names=t.j['items'][:].name).collect()['names'] == [['a']]
+        for path in (t.j.tags[:], t.j.tags[0:1], t.j.tags['*'], t.j['items'][:].name, t.j['items']['*'].name):
+            with pxt_raises(
+                pxt.ErrorCode.INVALID_EXPRESSION,
+                match=re.escape('which is not callable. `pxt functions --on Json` lists the methods of Json values.'),
+                guide='json',
+            ):
+                _ = path.upper()
+
     def test_json_mapper(self, test_tbl: pxt.Table, reload_tester: ReloadTester) -> None:
         t = test_tbl
 

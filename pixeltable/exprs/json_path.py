@@ -338,24 +338,36 @@ class JsonPath(Expr):
             return super().__call__(*args, **kwargs)
         msg = f'{self!s}() calls the key {key!r} of a Json value, which is not callable'
         value_path = self.path_elements[:-1]
-        method_types = [
-            t
+        methods = [
+            (t, method)
             for t in (ts.StringType(), ts.IntType(), ts.FloatType(), ts.TimestampType(), ts.DateType())
-            if func.FunctionRegistry.get().lookup_type_method(t.type_enum, key) is not None
+            if (method := func.FunctionRegistry.get().lookup_type_method(t.type_enum, key)) is not None
         ]
-        # a key on a typed list applies to each element (value_path ends with '*'), so a cast of the list does not help
-        if len(method_types) == 0 or (len(value_path) > 0 and value_path[-1] == '*'):
+        # a path with a slice or '*' returns a list, which can't be cast to a scalar type
+        returns_list = any(isinstance(el, slice) or el == '*' for el in value_path)
+        if len(methods) == 0 or returns_list:
             raise excs.RequestError(
                 excs.ErrorCode.INVALID_EXPRESSION,
                 f'{msg}. `pxt functions --on Json` lists the methods of Json values.',
                 guide='json',
             )
         value = JsonPath(self.anchor, value_path, root_type=self.root_type)
-        type_name = method_types[0].type_name()
+        value_type, method = methods[0]
+        type_name = value_type.type_name()
+        cast_value = f'{value!s}.astype(pxt.{type_name} | None)'
+        if method.is_property:
+            raise excs.RequestError(
+                excs.ErrorCode.INVALID_EXPRESSION,
+                f'{msg}. `{key}` is a {type_name} property: cast the value first and leave out the parentheses, as in '
+                f'`{cast_value}.{key}`.',
+                guide='json',
+            )
+
+        call_args = '...' if len(args) > 0 or len(kwargs) > 0 else ''
         raise excs.RequestError(
             excs.ErrorCode.INVALID_EXPRESSION,
             f'{msg}. To call the {type_name} method `{key}()`, cast the value first, as in '
-            f'`{value!s}.astype(pxt.{type_name} | None).{key}()`.',
+            f'`{cast_value}.{key}({call_args})`.',
             guide='json',
         )
 

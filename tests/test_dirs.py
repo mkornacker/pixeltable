@@ -492,7 +492,7 @@ class TestDirs:
         with pxt_raises(
             pxt.ErrorCode.PATH_ALREADY_EXISTS, match=r"Path 'buckets' is an existing table\. .*`if_exists='replace'`"
         ):
-            pxt.create_view('buckets', pxt.get_table('buckets'))
+            pxt.create_view('buckets', make_tbl('other'))
         pxt.drop_table('buckets')
 
         _serve_as_hosted(monkeypatch, False)
