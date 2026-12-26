@@ -142,7 +142,7 @@ class TestDestination:
         # Test destination with a non-existent directory
         with pxt_raises(
             pxt.ErrorCode.STORAGE_NOT_FOUND,
-            match=r"column 'img_rot': `destination` directory 'non_existent_dir/img_rot' does not exist\.",
+            match=r"column 'img_rot': `destination` directory 'non_existent_dir[/\\]+img_rot' does not exist\.",
             guide='tables',
         ):
             t.add_computed_column(img_rot=t.img.rotate(90), destination='non_existent_dir/img_rot')
