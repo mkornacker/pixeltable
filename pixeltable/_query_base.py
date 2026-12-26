@@ -22,7 +22,7 @@ from pixeltable.query_clauses import FromClause, JoinClause, JoinType, SampleCla
 from pixeltable.runtime import get_runtime
 from pixeltable.type_system import ColumnType
 from pixeltable.utils.description_helper import DescriptionHelper
-from pixeltable.utils.suggestions import closest_name
+from pixeltable.utils.misc import closest_name
 
 __all__ = ['QueryBase']
 
@@ -276,9 +276,9 @@ class QueryBase(ABC):
                 excs.ErrorCode.INVALID_EXPRESSION, f'Invalid expression in select(): {ts.unsupported_value_hint(val)}'
             )
 
+        col_names = [md.name for tbl in self._from_clause.tbls for md in tbl.column_md() if md.name is not None]
+        example = col_names[0]
         what: str
-        example = 'region'
-        suggestion: str | None = None
         if isinstance(val, catalog.Table):
             what = f'the {val._display_str()}'
         elif isinstance(val, TableModelMeta):
@@ -287,18 +287,14 @@ class QueryBase(ABC):
             what = 'a query'
         elif isinstance(val, str):
             what = 'a column name'
-            col_names = [md.name for tbl in self._from_clause.tbls for md in tbl.column_md() if md.name is not None]
-            if fold_identifier(val) in col_names:
-                example = fold_identifier(val)
-            else:
-                suggestion = closest_name(val, col_names)
+            closest = closest_name(val, col_names)
+            if closest is not None:
+                example = closest
         elif val is None:
             what = '`None`'
         else:
             what = f'a value of type `{type(val).__name__}`'
         msg = f'{clause} takes columns and expressions, such as `t.{example}`, not {what}.'
-        if suggestion is not None:
-            msg += f' Did you mean `t.{suggestion}`?'
         guide: excs.GuideTopic | None = None
         if clause == 'select()' and isinstance(val, QueryBase):
             msg += ' To run a query for each row, declare a `@pxt.query` function and call it in `select()`.'

@@ -13,7 +13,7 @@ import sqlalchemy as sql
 from pixeltable import exceptions as excs, type_system as ts
 from pixeltable.config import Config
 from pixeltable.types import FunctionKind, FunctionMetadata
-from pixeltable.utils.suggestions import closest_name
+from pixeltable.utils.misc import closest_name
 
 from .signature import PathArgHint, Signature
 from .symbols import import_error_msg, resolve_symbol

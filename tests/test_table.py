@@ -1229,26 +1229,24 @@ class TestTable:
         for op in ops:
             with pxt_raises(pxt.ErrorCode.COLUMN_NOT_FOUND, match=did_you_mean):
                 op()
+        with pytest.raises(AttributeError, match=r'Unknown column: REGOIN\. .* Did you mean `region`\?$'):
+            _ = t.REGOIN
         with pytest.raises(AttributeError, match=r'Unknown column: warehouse\. .*`total`\.$'):
             _ = t.warehouse
 
         # insert(): an unknown column is reported ahead of a missing one
         for row, hint in (
-            ({'regoin': 'b', 'qty': 1}, "Did you mean `region`? If not, leave 'regoin' out of the row"),
-            ({'warehouse': 'b'}, "Leave 'warehouse' out of the row"),
+            ({'regoin': 'b', 'qty': 1}, "Did you mean `region`? If not, leave 'regoin' out of the input"),
+            ({'warehouse': 'b'}, "Leave 'warehouse' out of the input"),
             # neither a column that already has a value nor a computed column is suggested
-            ({'region': 'b', 'regoin': 'b'}, "Leave 'regoin' out of the row"),
-            ({'region': 'b', 'totl': 1}, "Leave 'totl' out of the row"),
+            ({'region': 'b', 'regoin': 'b'}, "Leave 'regoin' out of the input"),
+            ({'region': 'b', 'totl': 1}, "Leave 'totl' out of the input"),
         ):
-            with pxt_raises(
-                pxt.ErrorCode.COLUMN_NOT_FOUND, match=r'in row 0\. .*\. ' + re.escape(hint), guide='tables'
-            ):
-                t.insert([row])
-            # a proxy inserts a DataFrame as rows
-            with pxt_raises(
-                pxt.ErrorCode.COLUMN_NOT_FOUND, match=re.escape(hint).replace('row', '(row|source)'), guide='tables'
-            ):
-                t.insert(pd.DataFrame([row]))
+            for source in ([row], pd.DataFrame([row])):
+                with pxt_raises(pxt.ErrorCode.COLUMN_NOT_FOUND, match=re.escape(hint), guide='tables'):
+                    t.insert(source)
+        with pxt_raises(pxt.ErrorCode.COLUMN_NOT_FOUND, match=r'Unknown column name regoin in row 1\.', guide='tables'):
+            t.insert([{'region': 'b'}, {'regoin': 'b'}])
 
         with pxt_raises(pxt.ErrorCode.MISSING_REQUIRED, match=r'\(region\) in row 0', guide='tables'):
             t.insert([{'qty': 1}])

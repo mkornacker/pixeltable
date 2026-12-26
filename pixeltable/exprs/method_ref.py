@@ -5,7 +5,7 @@ import sqlalchemy as sql
 import pixeltable.type_system as ts
 from pixeltable.exprs import Expr, FunctionCall
 from pixeltable.func import FunctionRegistry
-from pixeltable.utils.suggestions import closest_name
+from pixeltable.utils.misc import closest_name
 
 from .data_row import DataRow
 from .row_builder import RowBuilder

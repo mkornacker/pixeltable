@@ -12,7 +12,7 @@ from pixeltable.func.symbols import resolve_symbol
 from pixeltable.index import IndexBase
 from pixeltable.metadata import schema
 from pixeltable.runtime import get_runtime
-from pixeltable.utils.suggestions import closest_name
+from pixeltable.utils.misc import closest_name
 
 from .column import Column
 from .globals import MediaValidation, fold_identifier

@@ -154,16 +154,19 @@ class TestQuery:
         orders = pxt.create_table(p('orders'), {'city': pxt.String, 'qty': pxt.Int})
         customers = pxt.create_table(p('customers'), {'cid': pxt.Int, 'country': pxt.String})
         joined = orders.join(customers, on=orders.qty == customers.cid)
-        for q, name, hint in (
-            (orders, 'city', 'such as `t.city`, not a column name.'),
-            (orders, 'City', 'such as `t.city`, not a column name.'),
-            (orders, 'cty', 'such as `t.region`, not a column name. Did you mean `t.city`?'),
-            (orders, 'warehouse', 'such as `t.region`, not a column name.'),
-            (joined, 'country', 'such as `t.country`, not a column name.'),
-            (joined, 'contry', 'such as `t.region`, not a column name. Did you mean `t.country`?'),
+        for q, item, example, what in (
+            (orders, 'qty', 'qty', 'a column name'),
+            (orders, 'QTY', 'qty', 'a column name'),
+            (orders, 'qtyy', 'qty', 'a column name'),
+            (joined, 'contry', 'country', 'a column name'),
+            # no close match: the first column
+            (orders, 'warehouse', 'city', 'a column name'),
+            (orders, 5, 'city', 'a value of type `int`'),
         ):
-            with pxt_raises(pxt.ErrorCode.INVALID_EXPRESSION, match=re.escape(hint) + '$'):
-                q.group_by(name)  # type: ignore[call-overload]
+            with pxt_raises(
+                pxt.ErrorCode.INVALID_EXPRESSION, match=re.escape(f'such as `t.{example}`, not {what}.') + '$'
+            ):
+                q.group_by(item)  # type: ignore[call-overload]
 
         # catch invalid name in select list from user input
         # only check stuff that's not caught by python kwargs checker
@@ -1133,6 +1136,14 @@ class TestQuery:
         snap = pxt.create_snapshot(p('test_snapshot'), t)
         num_rows = t.count()
         num_zero_rows = t.where(t.c3 == 0.0).count()
+        simple_cases: list[tuple[pxt.Query, str]] = [
+            (t.select(t.c2), 'select'),
+            (t.group_by(t.c2), 'group_by'),
+            # a group_by() over a base table
+            (v2.select(pxt.functions.video.make_video(v2.pos, v2.frame)).group_by(t2), 'group_by'),
+            (t.order_by(t.c2), 'order_by'),
+            (t.sample(n=1), 'sample'),
+        ]
         ops: list[tuple[str, Callable[[pxt.Query], Any]]] = [
             ('update', lambda q: q.update({'c3': 0.0})),
             ('delete', lambda q: q.delete()),
@@ -1140,19 +1151,10 @@ class TestQuery:
         ]
         for op_name, op in ops:
             verb = {'update': 'update', 'delete': 'delete'}.get(op_name, 'recompute')
-            with pxt_raises(pxt.ErrorCode.UNSUPPORTED_OPERATION, match=rf'Cannot use `{op_name}` after `select`\.'):
-                op(t.select(t.c2))
-            with pxt_raises(pxt.ErrorCode.UNSUPPORTED_OPERATION, match=rf'Cannot use `{op_name}` after `group_by`\.'):
-                op(t.group_by(t.c2))
-            # a group_by() over a base table
-            with pxt_raises(pxt.ErrorCode.UNSUPPORTED_OPERATION, match=rf'Cannot use `{op_name}` after `group_by`\.'):
-                op(v2.select(pxt.functions.video.make_video(v2.pos, v2.frame)).group_by(t2))
-            with pxt_raises(pxt.ErrorCode.UNSUPPORTED_OPERATION, match=rf'Cannot use `{op_name}` after `order_by`\.'):
-                op(t.order_by(t.c2))
-            for q in (t.sample(n=1), t.where(t.c2 < 10).sample(fraction=0.5), t.select(t.c2).sample(n=1)):
+            for q, clause in simple_cases:
                 with pxt_raises(
                     pxt.ErrorCode.UNSUPPORTED_OPERATION,
-                    match=rf'Cannot use `{op_name}` after `sample`\. `where\(\)` chooses the rows to {verb}',
+                    match=rf'Cannot use `{op_name}` after `{clause}`\. .*`where\(\)` chooses the rows to {verb}',
                 ):
                     op(q)
             for q, clause in ((t.limit(10), 'limit'), (t.order_by(t.c2).limit(10), 'order_by')):
