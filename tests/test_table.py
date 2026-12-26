@@ -1207,6 +1207,53 @@ class TestTable:
             pxt.create_table(p('from_decimal'), source=[{'x': decimal.Decimal('1.5')}])
         assert pxt.create_table(p('from_float'), source=[{'x': float(decimal.Decimal('1.5'))}]).count() == 1
 
+    def test_misspelled_columns(self, db_root: DatabaseRoot, is_data_versioned: bool) -> None:
+        p = db_root.make_catalog_path
+        t = pxt.create_table(
+            p('tbl'), {'region': pxt.String, 'qty': pxt.Int | None}, _is_data_versioned=is_data_versioned
+        )
+        t.add_computed_column(total=t.qty * 2)
+        t.insert([{'region': 'a', 'qty': 1}])
+
+        did_you_mean = r'Unknown column: regoin\. .* Did you mean `region`\?$'
+        with pytest.raises(AttributeError, match=did_you_mean):
+            _ = t.regoin
+        with pytest.raises(AttributeError, match=did_you_mean):
+            _ = t['regoin']
+        ops: list[Callable[[], Any]] = [
+            lambda: t.drop_column('regoin'),
+            lambda: t.rename_column('regoin', 'x'),
+            lambda: t.update({'regoin': 'b'}),
+            lambda: t.recompute_columns('regoin'),
+        ]
+        for op in ops:
+            with pxt_raises(pxt.ErrorCode.COLUMN_NOT_FOUND, match=did_you_mean):
+                op()
+        with pytest.raises(AttributeError, match=r'Unknown column: warehouse\. .*`total`\.$'):
+            _ = t.warehouse
+
+        # insert(): an unknown column is reported ahead of a missing one
+        for row, hint in (
+            ({'regoin': 'b', 'qty': 1}, "Did you mean `region`? If not, leave 'regoin' out of the row"),
+            ({'warehouse': 'b'}, "Leave 'warehouse' out of the row"),
+            # neither a column that already has a value nor a computed column is suggested
+            ({'region': 'b', 'regoin': 'b'}, "Leave 'regoin' out of the row"),
+            ({'region': 'b', 'totl': 1}, "Leave 'totl' out of the row"),
+        ):
+            with pxt_raises(
+                pxt.ErrorCode.COLUMN_NOT_FOUND, match=r'in row 0\. .*\. ' + re.escape(hint), guide='tables'
+            ):
+                t.insert([row])
+            # a proxy inserts a DataFrame as rows
+            with pxt_raises(
+                pxt.ErrorCode.COLUMN_NOT_FOUND, match=re.escape(hint).replace('row', '(row|source)'), guide='tables'
+            ):
+                t.insert(pd.DataFrame([row]))
+
+        with pxt_raises(pxt.ErrorCode.MISSING_REQUIRED, match=r'\(region\) in row 0', guide='tables'):
+            t.insert([{'qty': 1}])
+        assert t.count() == 1
+
     def test_insert_source_errors(self, db_root: DatabaseRoot, is_data_versioned: bool) -> None:
         p = db_root.make_catalog_path
         t = pxt.create_table(p('tbl'), {'id': pxt.Int, 'qty': pxt.Int | None}, _is_data_versioned=is_data_versioned)

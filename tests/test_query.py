@@ -151,6 +151,20 @@ class TestQuery:
         ):
             _ = t.group_by('c1').select(n=pxt.functions.count(t.c2)).collect()  # type: ignore[call-overload]
 
+        orders = pxt.create_table(p('orders'), {'city': pxt.String, 'qty': pxt.Int})
+        customers = pxt.create_table(p('customers'), {'cid': pxt.Int, 'country': pxt.String})
+        joined = orders.join(customers, on=orders.qty == customers.cid)
+        for q, name, hint in (
+            (orders, 'city', 'such as `t.city`, not a column name.'),
+            (orders, 'City', 'such as `t.city`, not a column name.'),
+            (orders, 'cty', 'such as `t.region`, not a column name. Did you mean `t.city`?'),
+            (orders, 'warehouse', 'such as `t.region`, not a column name.'),
+            (joined, 'country', 'such as `t.country`, not a column name.'),
+            (joined, 'contry', 'such as `t.region`, not a column name. Did you mean `t.country`?'),
+        ):
+            with pxt_raises(pxt.ErrorCode.INVALID_EXPRESSION, match=re.escape(hint) + '$'):
+                q.group_by(name)  # type: ignore[call-overload]
+
         # catch invalid name in select list from user input
         # only check stuff that's not caught by python kwargs checker
         with pxt_raises(pxt.ErrorCode.INVALID_ARGUMENT) as exc_info:
@@ -1117,6 +1131,8 @@ class TestQuery:
         t2 = pxt.create_table(p('test_tbl_2'), {'name': pxt.String | None, 'video': pxt.Video | None})
         v2 = pxt.create_view(p('test_view_2'), t2, iterator=frame_iterator(t2.video, fps=1))
         snap = pxt.create_snapshot(p('test_snapshot'), t)
+        num_rows = t.count()
+        num_zero_rows = t.where(t.c3 == 0.0).count()
         ops: list[tuple[str, Callable[[pxt.Query], Any]]] = [
             ('update', lambda q: q.update({'c3': 0.0})),
             ('delete', lambda q: q.delete()),
@@ -1133,6 +1149,12 @@ class TestQuery:
                 op(v2.select(pxt.functions.video.make_video(v2.pos, v2.frame)).group_by(t2))
             with pxt_raises(pxt.ErrorCode.UNSUPPORTED_OPERATION, match=rf'Cannot use `{op_name}` after `order_by`\.'):
                 op(t.order_by(t.c2))
+            for q in (t.sample(n=1), t.where(t.c2 < 10).sample(fraction=0.5), t.select(t.c2).sample(n=1)):
+                with pxt_raises(
+                    pxt.ErrorCode.UNSUPPORTED_OPERATION,
+                    match=rf'Cannot use `{op_name}` after `sample`\. `where\(\)` chooses the rows to {verb}',
+                ):
+                    op(q)
             for q, clause in ((t.limit(10), 'limit'), (t.order_by(t.c2).limit(10), 'order_by')):
                 with pxt_raises(
                     pxt.ErrorCode.UNSUPPORTED_OPERATION,
@@ -1148,6 +1170,10 @@ class TestQuery:
                 op(t.join(t2, how='cross'))
             with pxt_raises(pxt.ErrorCode.UNSUPPORTED_OPERATION, match=rf'Cannot use `{op_name}` on a snapshot'):
                 op(snap.where(t.c2 < 10))
+
+        # the refused operations changed no rows
+        assert t.count() == num_rows
+        assert t.where(t.c3 == 0.0).count() == num_zero_rows
 
         # the rows of a view follow from its base table
         with pxt_raises(pxt.ErrorCode.UNSUPPORTED_OPERATION, match=r'Cannot delete from a view\.', guide='views'):

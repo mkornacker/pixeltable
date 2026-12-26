@@ -13,6 +13,7 @@ import sqlalchemy as sql
 from pixeltable import exceptions as excs, type_system as ts
 from pixeltable.config import Config
 from pixeltable.types import FunctionKind, FunctionMetadata
+from pixeltable.utils.suggestions import closest_name
 
 from .signature import PathArgHint, Signature
 from .symbols import import_error_msg, resolve_symbol
@@ -287,13 +288,28 @@ class Function(ABC):
             )
 
         unknown_kwargs = [name for name in kwargs if name not in params]
+        keyword_kinds = (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
+        unset_params = [
+            p.name for p in list(params.values())[len(args) :] if p.kind in keyword_kinds and p.name not in kwargs
+        ]
+        misspelled: str | None = None
+        suggestion: str | None = None
+        for name in unknown_kwargs:
+            suggestion = closest_name(name, unset_params)
+            if suggestion is not None:
+                misspelled = name
+                break
+
         if len(unknown_kwargs) > 0 and 'model_kwargs' in params:
-            name = unknown_kwargs[0]
-            return excs.RequestError(
-                excs.ErrorCode.INVALID_ARGUMENT,
-                f"{msg}. Pass `{name}` in `model_kwargs`, as in `model_kwargs={{'{name}': ...}}`.",
-                guide='providers',
-            )
+            if misspelled is not None:
+                hint = (
+                    f'Did you mean `{suggestion}` instead of `{misspelled}`? If `{misspelled}` is a model parameter, '
+                    f"pass it in `model_kwargs`, as in `model_kwargs={{'{misspelled}': ...}}`."
+                )
+            else:
+                name = unknown_kwargs[0]
+                hint = f"Pass `{name}` in `model_kwargs`, as in `model_kwargs={{'{name}': ...}}`."
+            return excs.RequestError(excs.ErrorCode.INVALID_ARGUMENT, f'{msg}. {hint}', guide='providers')
 
         positional_kinds = (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
         num_positional = sum(1 for p in params.values() if p.kind in positional_kinds)
@@ -306,6 +322,8 @@ class Function(ABC):
                 f'{msg}. The parameters after `*` are keyword-only; pass them by name, as in '
                 f'`{missing_kw_only[0]}=...`.',
             )
+        if misspelled is not None:
+            msg += f'. Did you mean `{suggestion}` instead of `{misspelled}`?'
         return excs.RequestError(excs.ErrorCode.INVALID_ARGUMENT, msg)
 
     def _bind_to_signature(self, signature_idx: int, args: Sequence[Any], kwargs: dict[str, Any]) -> dict[str, Any]:

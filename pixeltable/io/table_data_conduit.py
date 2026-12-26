@@ -26,6 +26,7 @@ from pixeltable.catalog.globals import NULLABLE_HINT
 from pixeltable.io.pandas import _df_check_primary_key_values, _df_prepare_columns, _df_rows, df_infer_schema
 from pixeltable.utils.http import fetch_url
 from pixeltable.utils.pydantic import is_json_convertible
+from pixeltable.utils.suggestions import closest_name
 
 from .schema import normalize_schema_names
 
@@ -195,6 +196,22 @@ class TableDataConduit:
         self.src_pk = []
         self.tbl_name = table._name()
 
+    def _unknown_column_error(
+        self, col_name: str, supplied_cols: Iterable[str], source_name: str, source: str, location: str = ''
+    ) -> excs.NotFoundError:
+        """Return the error for `source_name`, a name in `source` that maps to the nonexistent column `col_name`."""
+        insertable_cols = [
+            name for name in self.pxt_schema if name not in self.computed_col_names and name not in supplied_cols
+        ]
+        suggestion = closest_name(col_name, insertable_cols)
+        leave_out = 'Leave' if suggestion is None else f'Did you mean `{suggestion}`? If not, leave'
+        return excs.NotFoundError(
+            excs.ErrorCode.COLUMN_NOT_FOUND,
+            f'Unknown column name {col_name}{location}. The columns of table {self.tbl_name!r} are '
+            f'{", ".join(self.pxt_schema)}. {leave_out} {source_name!r} out of the {source}, or add the column first.',
+            guide='tables',
+        )
+
     # Check source columns : required, computed, unknown
     def check_source_columns_are_insertable(self, columns: Iterable[str]) -> None:
         mapped_col_to_original_col: dict[str, str] = {}
@@ -208,12 +225,8 @@ class TableDataConduit:
                 )
             mapped_col_to_original_col[mapped_col_name] = col_name
             if mapped_col_name not in self.pxt_schema:
-                raise excs.NotFoundError(
-                    excs.ErrorCode.COLUMN_NOT_FOUND,
-                    f'Unknown column name {mapped_col_name}. The columns of table {self.tbl_name!r} are '
-                    f'{", ".join(self.pxt_schema)}. Leave {col_name!r} out of the source, or add the column first.',
-                    guide='tables',
-                )
+                supplied_cols = {fold_identifier(self.source_column_map.get(name, name)) for name in columns}
+                raise self._unknown_column_error(mapped_col_name, supplied_cols, col_name, 'source')
             if mapped_col_name in self.computed_col_names:
                 raise excs.RequestError(
                     excs.ErrorCode.UNSUPPORTED_OPERATION,
@@ -305,6 +318,12 @@ class RowDataTableDataConduit(TableDataConduit):
 
         output_row: dict[str, Any] = {}
         folded_input_row = fold_mapping_keys(row)
+        # check before the missing columns: a misspelled required column is both unknown and missing
+        for col_name in folded_input_row:
+            if col_name not in self.pxt_schema:
+                raise self._unknown_column_error(
+                    col_name, folded_input_row, col_name, 'row', location=f' in row {row_idx}'
+                )
         missing_cols = self.reqd_col_names - folded_input_row.keys()
         if len(missing_cols) > 0:
             raise excs.RequestError(
@@ -313,13 +332,6 @@ class RowDataTableDataConduit(TableDataConduit):
                 guide='tables',
             )
         for col_name, val in folded_input_row.items():
-            if col_name not in self.pxt_schema:
-                raise excs.NotFoundError(
-                    excs.ErrorCode.COLUMN_NOT_FOUND,
-                    f'Unknown column name {col_name} in row {row_idx}. The columns of table {self.tbl_name!r} are '
-                    f'{", ".join(self.pxt_schema)}. Leave {col_name!r} out of the row, or add the column first.',
-                    guide='tables',
-                )
             if col_name in self.computed_col_names:
                 raise excs.RequestError(
                     excs.ErrorCode.UNSUPPORTED_OPERATION,

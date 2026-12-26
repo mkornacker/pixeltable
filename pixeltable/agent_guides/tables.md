@@ -122,8 +122,8 @@ docs.delete(where=docs.id == 3)
 - On a table without a primary key, add a computed column with the condition, as in
   `t.add_computed_column(wide=t.img.width > 100)`, then pass `where=t.wide == True`.
 - On a query, `where()` chooses the rows for `update()`, `delete()` and `recompute_columns()`; after `select()`,
-  `order_by()`, `limit()`, `group_by()` or `join()` they raise `Cannot use`. To update the 10 rows with the largest
-  `qty`, or rows matched by a join, collect their keys first, as in
+  `order_by()`, `limit()`, `sample()`, `group_by()` or `join()` they raise `Cannot use`. To update the 10 rows with
+  the largest `qty`, or rows matched by a join, collect their keys first, as in
   `keys = t.order_by(t.qty, asc=False).limit(10).select(t.id).collect()['id']`, then pass `where=t.id.isin(keys)`.
 - Known issue (PXT-1760): an insert or an update that changes 0 rows still creates a table version; a delete that
   matches no row does not.

@@ -941,6 +941,8 @@ class Query(QueryBase):
         elif self.order_by_clause is not None:
             clause = 'order_by'
             hint = f'Leave out `order_by()`: {where_hint}'
+        elif self.sample_clause is not None:
+            clause = 'sample'
         elif self.select_list is not None:
             clause = 'select'
             hint = f'Leave out `select()`: {where_hint}'

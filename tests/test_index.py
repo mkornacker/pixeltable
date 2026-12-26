@@ -633,6 +633,14 @@ class TestIndex:
 
         with pytest.raises(AttributeError, match='Unknown method '):
             img_t.add_computed_column(etype=img_t.img.cellmd)
+        with pytest.raises(
+            AttributeError, match=r'Unknown method .*: rotat\. Did you mean `rotate\(\)`\? `pxt functions'
+        ):
+            _ = img_t.img.rotat(90)
+        with pytest.raises(AttributeError, match=r'Unknown method .*: widht\. Did you mean `width`\? `pxt functions'):
+            _ = img_t.img.widht
+        with pytest.raises(AttributeError, match=r'Unknown method .*: no_such_method\. `pxt functions'):
+            _ = img_t.img.no_such_method
 
         # Update the first row with a new image
         repl_row = rows[6]

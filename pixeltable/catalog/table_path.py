@@ -12,6 +12,7 @@ from pixeltable.func.symbols import resolve_symbol
 from pixeltable.index import IndexBase
 from pixeltable.metadata import schema
 from pixeltable.runtime import get_runtime
+from pixeltable.utils.suggestions import closest_name
 
 from .column import Column
 from .globals import MediaValidation, fold_identifier
@@ -186,8 +187,13 @@ class TablePath(abc.ABC):
         return next((col_md for col_md in self.column_md() if col_md.name == folded_name), None)
 
     def unknown_column_msg(self, name: str) -> str:
-        col_names = ', '.join(f'`{col_md.name}`' for col_md in self.column_md() if col_md.name is not None)
-        return f'Unknown column: {name}. The columns of table {self.tbl_name()!r} are {col_names}.'
+        col_names = [col_md.name for col_md in self.column_md() if col_md.name is not None]
+        col_list = ', '.join(f'`{col_name}`' for col_name in col_names)
+        msg = f'Unknown column: {name}. The columns of table {self.tbl_name()!r} are {col_list}.'
+        suggestion = closest_name(name, col_names)
+        if suggestion is not None:
+            msg += f' Did you mean `{suggestion}`?'
+        return msg
 
     @abc.abstractmethod
     def column_md(self) -> list[ColumnVersionMd]: ...

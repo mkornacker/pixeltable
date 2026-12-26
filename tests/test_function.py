@@ -900,6 +900,34 @@ class TestFunction:
             _ = pxtf.openai.chat_completions(messages, model='gpt-4o-mini', temperature=0.2)
         _ = pxtf.openai.chat_completions(messages, model='gpt-4o-mini', model_kwargs={'temperature': 0.2})
 
+        # a misspelled parameter
+        chat_kwargs: dict[str, Any]
+        for chat_kwargs, misspelled, param in (
+            ({'mdoel': 'gpt-4o-mini'}, 'mdoel', 'model'),
+            ({'model': 'gpt-4o-mini', 'tool_choise': {}}, 'tool_choise', 'tool_choice'),
+            ({'model': 'gpt-4o-mini', 'temperature': 0.2, 'Tools': []}, 'Tools', 'tools'),
+        ):
+            with pxt_raises(
+                pxt.ErrorCode.INVALID_ARGUMENT,
+                match=re.escape(
+                    f'Did you mean `{param}` instead of `{misspelled}`? If `{misspelled}` is a model parameter, pass '
+                    f"it in `model_kwargs`, as in `model_kwargs={{'{misspelled}': ...}}`."
+                ),
+                guide='providers',
+            ):
+                _ = pxtf.openai.chat_completions(messages, **chat_kwargs)
+        # a parameter that is already set is not suggested
+        with pxt_raises(
+            pxt.ErrorCode.INVALID_ARGUMENT, match=r'closed=True\]\)\. Pass `tool_choise` in', guide='providers'
+        ):
+            _ = pxtf.openai.chat_completions(messages, model='gpt-4o-mini', tool_choice={}, tool_choise={})
+
+        # without model_kwargs
+        with pxt_raises(pxt.ErrorCode.INVALID_ARGUMENT, match=r'Did you mean `suffix` instead of `sufix`\?$'):
+            _ = t.c1.append(sufix='x')
+        with pxt_raises(pxt.ErrorCode.INVALID_ARGUMENT, match=r'got \(String, other=String\)$'):
+            _ = t.c1.append(other='x')
+
     @staticmethod
     @pxt.udf(is_method=True)
     def increment(n: int) -> int:
